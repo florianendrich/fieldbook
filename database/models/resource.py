@@ -12,6 +12,6 @@ class Resource(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String)
     kind: Mapped[str] = mapped_column(String, default="field")  # field | hall
-    size: Mapped[str | None] = mapped_column(String)  # e.g. "105 × 68 m"
+    size: Mapped[str | None] = mapped_column(String)  # e.g. "105 x 68 m"
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     sort_order: Mapped[int] = mapped_column(Integer, default=0)

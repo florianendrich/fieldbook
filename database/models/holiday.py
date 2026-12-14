@@ -10,7 +10,9 @@ class Holiday(Base):
     """Cached holiday (public or school) from the OpenHolidays API."""
 
     __tablename__ = "holidays"
-    __table_args__ = (UniqueConstraint("date", "kind", "region", name="uq_holiday_date_kind_region"),)
+    __table_args__ = (
+        UniqueConstraint("date", "kind", "region", name="uq_holiday_date_kind_region"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     date: Mapped[datetime.date] = mapped_column(Date)
