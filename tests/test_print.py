@@ -48,6 +48,7 @@ def test_public_print_no_leak(client):
 
 
 def test_internal_print_has_internal_fields(client):
+    _seed_booking()
     auth_service.create_user(database_controller.session, "admin@example.com", "secret1234")
     client.post("/login", data={"email": "admin@example.com", "password": "secret1234"})
     html = client.get(f"/admin/print/{D.isoformat()}").get_data(as_text=True)
