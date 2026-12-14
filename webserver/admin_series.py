@@ -1,4 +1,4 @@
-from flask import flash, redirect, render_template, request, url_for
+from flask import flash, redirect, render_template, url_for
 from flask_login import login_required
 
 from controller import (
@@ -8,7 +8,6 @@ from controller import (
     resource_controller,
     series_controller,
 )
-from service import areas
 from service.errors import ServiceError
 from webserver import app
 from webserver.forms import BookingSeriesForm
@@ -49,7 +48,7 @@ def admin_series_new():
         data = _series_data(form)
         try:
             if form.confirm.data:
-                series, created, skipped = series_controller.create(data)
+                _series, created, skipped = series_controller.create(data)
                 flash(
                     f"Serie angelegt: {created} Buchungen erzeugt, {len(skipped)} übersprungen.",
                     "success",

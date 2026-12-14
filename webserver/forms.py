@@ -105,7 +105,9 @@ class BookingSeriesForm(FlaskForm):
         choices=[(1, "Q1"), (2, "Q2"), (4, "Q3"), (8, "Q4")],
         validators=[DataRequired()],
     )
-    weekday = SelectField("Wochentag", coerce=int, choices=WEEKDAY_CHOICES, validators=[DataRequired()])
+    weekday = SelectField(
+        "Wochentag", coerce=int, choices=WEEKDAY_CHOICES, validators=[DataRequired()]
+    )
     start_date = DateField("Von", format="%Y-%m-%d", validators=[DataRequired()])
     end_date = DateField("Bis", format="%Y-%m-%d", validators=[DataRequired()])
     start_time = TimeField("Start", format="%H:%M", validators=[DataRequired()])
@@ -113,7 +115,12 @@ class BookingSeriesForm(FlaskForm):
     interval = SelectField(
         "Intervall",
         coerce=int,
-        choices=[(1, "wöchentlich"), (2, "alle 2 Wochen"), (3, "alle 3 Wochen"), (4, "alle 4 Wochen")],
+        choices=[
+            (1, "wöchentlich"),
+            (2, "alle 2 Wochen"),
+            (3, "alle 3 Wochen"),
+            (4, "alle 4 Wochen"),
+        ],
         default=1,
     )
     title = StringField("Titel", validators=[Optional()])

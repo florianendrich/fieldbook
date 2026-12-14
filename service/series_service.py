@@ -166,7 +166,7 @@ def _validate(session, series):
     if not 0 <= series.weekday <= 6:
         raise ValidationError({"weekday": "Wochentag ungültig."})
     if not 1 <= (series.interval or 0) <= 4:
-        raise ValidationError({"interval": "Intervall muss 1–4 sein."})
+        raise ValidationError({"interval": "Intervall muss 1-4 sein."})
     if session.get(Resource, series.resource_id) is None:
         raise ValidationError({"resource_id": "Ressource nicht gefunden."})
     if session.get(BookingType, series.type_id) is None:

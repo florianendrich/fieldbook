@@ -85,7 +85,7 @@ def test_create_series_skips_conflicts(session):
     )
     session.flush()
 
-    series, created, skipped = series_service.create_series(session, _data(resource, btype))
+    _series, created, skipped = series_service.create_series(session, _data(resource, btype))
     assert created == 2
     assert skipped == [(MON + datetime.timedelta(days=7), "conflict")]
 
@@ -97,7 +97,7 @@ def test_create_series_skips_holidays(session):
     )
     session.flush()
 
-    series, created, skipped = series_service.create_series(session, _data(resource, btype))
+    _series, created, skipped = series_service.create_series(session, _data(resource, btype))
     assert created == 2
     assert skipped == [(MON + datetime.timedelta(days=7), "holiday")]
 
@@ -110,7 +110,7 @@ def test_series_validation_rejects_bad_interval(session):
 
 def test_cancel_occurrence_frees_slot(session):
     resource, btype = _seed(session)
-    series, created, _ = series_service.create_series(session, _data(resource, btype))
+    series, _created, _ = series_service.create_series(session, _data(resource, btype))
     occ = series_service.list_occurrences(session, series.id)[0]
     booking_service.cancel_booking(session, occ.id)
 
