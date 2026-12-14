@@ -1,0 +1,57 @@
+# 02 — Decisions (resolved)
+
+> Status: ✅ all answered — decisions below are authoritative; update here if anything changes.
+
+## 1. Name
+- Repo/folder: `fieldbook`.
+- Display name: **configurable** `"<club_name> – Fußballfeld-Buchung"` (club name from settings).
+- Club colors are **configurable** (primary + secondary hex) and drive theme + print header.
+- **Generic tool** — resources are add/remove entities; not hardcoded to one club.
+
+## 2. Instances
+- **Single system, prod only** on `:5000` (715 MB RAM). No dev instance on the VM.
+- Dev/testing runs ad-hoc on a laptop (`flask run --reload`).
+
+## 3. PDF / export
+- **Browser print-to-PDF** now (HTML + print CSS). WeasyPrint later, optional.
+- Output is mostly tabular / "spreadsheet-style" (roster for printing & hanging up, could be daily).
+- CSV/Excel download = **backlog, not step 1**.
+
+## 4. Frontend
+- **Self-hosted Bootstrap 5**, no CDN, no jQuery. Clean reusable theme (not club-site-specific).
+
+## 5. Recurring
+- **Single weekday per series**; Di+Do = two series.
+- `interval` 1–4 (weekly, bi-weekly, every 3rd/4th week). No monthly patterns needed.
+- **Skip single occurrences** required → per-occurrence cancel (materialized model handles it).
+
+## 6. Bookers & contacts
+- Entity is called **`booker`** (not "team"): internal squad / external club / other — one shared
+  entity, with `kind` field. Teams are bookers.
+- A booking can exist **without** a booker; `title` is optional. If a booking carries contact data
+  (name/phone/email), it is stored as a `booker` (auto-create/reuse) — never free-floating — to
+  avoid duplicates.
+- **`contacts` is its own reusable entity** (name + phone + email), multiple per booker,
+  many-to-many with bookers.
+- **Size** lives on `booker`; pre-filled onto the booking when a booker is selected.
+- **Filtering** by booker/team or person: available **both** public and private, but public filter
+  offers a reduced field set (booker/type/date — no contact phone).
+
+## 7. Assumptions
+- **No cross-midnight** bookings; split into two bookings if ever needed.
+- **Views**: day + week + month (month = stacked day views). No separate interactive month view.
+- **Blocks ("Sperrung")**: a booking whose type has `is_block`; hard blocker (conflicts like any
+  booking). **Publicly viewable by default** — `show_public` defaults to **true** for all bookings.
+- Blocked times are part of the same model (block types, color-coded by reason via types).
+
+## Judgment calls made (verify)
+- `bookings.show_public` default **`true`** (public-by-default). ✅ confirmed.
+- `title` optional, pre-filled from selected booker's name; contact data on a booking → stored as
+  a `booker` (auto-create/reuse by name) to avoid duplicates. ✅ confirmed.
+- Public visibility **configurable** via settings toggles (booker, contact name, phone, email,
+  size). `internal_note` always private, `public_note` always public. ✅ confirmed.
+- `booker.kind` = `team` | `club` | `other` (default `team`); selecting a booker pre-fills
+  `title` (booker name) + `size`. ✅ confirmed.
+- Seed booking types: Training, Externes Training, Spiel, Externes Spiel + Sperrung (block).
+- **Seed/demo data**: FV Thüngersheim — club name "FV Thüngersheim", colors `#15803d` /
+  `#22c55e` (green).

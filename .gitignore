@@ -1,0 +1,8 @@
+.env
+.venv/
+venv/
+.ruff_cache/
+*.db
+__pycache__/
+*.py[cod]
+*$py.class
