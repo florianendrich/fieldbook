@@ -9,7 +9,7 @@ from controller import (
     resource_controller,
     settings_controller,
 )
-from service import booking_service, clock, day_layout, public_queries
+from service import clock, day_layout, public_queries
 from webserver import app
 
 
@@ -69,7 +69,7 @@ def day(date_str):
     settings = settings_controller.get()
     bookers, types, booker_id, type_id = _filter_context()
 
-    bookings = booking_service.list_bookings_for_date(the_day)
+    bookings = booking_controller.list_for_date(the_day)
     public = _public_bookings(bookings, settings, booker_id, type_id)
 
     resources = [r for r in resource_controller.list_all() if r.active]
@@ -102,7 +102,7 @@ def week(date_str):
     bookers, types, booker_id, type_id = _filter_context()
 
     days = [monday + timedelta(days=i) for i in range(7)]
-    bookings = booking_service.list_bookings_between(monday, monday + timedelta(days=6))
+    bookings = booking_controller.list_between(monday, monday + timedelta(days=6))
     by_day = {
         d: _public_bookings([b for b in bookings if b.date == d], settings, booker_id, type_id)
         for d in days
@@ -147,7 +147,7 @@ def month(date_str):
     weeks = _month_weeks(first)
     grid_start = weeks[0][0]
     grid_end = weeks[-1][-1]
-    bookings = booking_service.list_bookings_between(grid_start, grid_end)
+    bookings = booking_controller.list_between(grid_start, grid_end)
 
     by_day = {}
     for week in weeks:
