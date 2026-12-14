@@ -2,6 +2,7 @@
 .venv/
 venv/
 .ruff_cache/
+.pytest_cache/
 *.db
 __pycache__/
 *.py[cod]
