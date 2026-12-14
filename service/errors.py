@@ -15,3 +15,9 @@ class NotFoundError(ServiceError):
     def __init__(self, message="Not found", status_code=404):
         super().__init__(message)
         self.status_code = status_code
+
+
+class ConflictError(ServiceError):
+    def __init__(self, message="Booking conflicts with an existing booking", conflicts=None):
+        super().__init__(message)
+        self.conflicts = conflicts or []

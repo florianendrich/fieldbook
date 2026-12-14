@@ -27,3 +27,22 @@ def client(app):
     """A test client."""
     with app.test_client() as test_client:
         yield test_client
+
+
+@pytest.fixture()
+def session(tmp_path):
+    """A fresh SQLAlchemy session bound to a per-test temporary SQLite DB."""
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+
+    import database.models  # noqa: F401  (registers all tables on Base.metadata)
+    from database.models.base import Base
+
+    engine = create_engine(f"sqlite:///{tmp_path}/test.db")
+    Base.metadata.create_all(engine)
+    db_session = sessionmaker(bind=engine)()
+    try:
+        yield db_session
+    finally:
+        db_session.close()
+        engine.dispose()
