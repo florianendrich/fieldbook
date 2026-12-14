@@ -64,4 +64,4 @@ def test_label():
     assert areas.label(areas.HALF_1) == "Hälfte 1"
     assert areas.label(areas.HALF_2) == "Hälfte 2"
     assert areas.label(13) == "Q1 + Q3 + Q4"
-    assert areas.label(0) == "–"
+    assert areas.label(0) == "-"

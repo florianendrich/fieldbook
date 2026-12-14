@@ -63,4 +63,4 @@ def label(mask: int) -> str:
         return "Hälfte 1"
     if mask == HALF_2:
         return "Hälfte 2"
-    return " + ".join(AREA_NAMES[q] for q in QUARTERS if mask & q) or "–"
+    return " + ".join(AREA_NAMES[q] for q in QUARTERS if mask & q) or "-"

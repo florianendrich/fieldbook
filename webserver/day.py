@@ -1,4 +1,4 @@
-from datetime import date as date_type, time, timedelta
+from datetime import date, time, timedelta
 
 from flask import redirect, render_template, url_for
 
@@ -15,7 +15,7 @@ def index():
 @app.route("/day/<date_str>")
 def day(date_str):
     try:
-        the_day = date_type.fromisoformat(date_str)
+        the_day = date.fromisoformat(date_str)
     except ValueError:
         the_day = clock.today()
 

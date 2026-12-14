@@ -12,7 +12,9 @@ def _b(start, end, mask):
 
 
 def test_single_whole_field_block():
-    blocks = day_layout.build_blocks([_b(datetime.time(14, 0), datetime.time(16, 0), 15)], START, END)
+    blocks = day_layout.build_blocks(
+        [_b(datetime.time(14, 0), datetime.time(16, 0), 15)], START, END
+    )
     assert len(blocks) == 1
     b = blocks[0]
     assert b["top_pct"] == 0
@@ -36,5 +38,7 @@ def test_half_fields_stack_vertically():
 
 
 def test_non_contiguous_mask_yields_two_blocks():
-    blocks = day_layout.build_blocks([_b(datetime.time(10, 0), datetime.time(11, 0), 5)], START, END)
+    blocks = day_layout.build_blocks(
+        [_b(datetime.time(10, 0), datetime.time(11, 0), 5)], START, END
+    )
     assert len(blocks) == 2  # Q1 and Q3 as separate runs

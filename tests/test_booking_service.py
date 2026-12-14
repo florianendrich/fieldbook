@@ -124,10 +124,12 @@ def test_update_allows_own_slot(session):
 def test_update_rejects_conflict_with_other(session):
     resource, btype = _seed(session)
     booking_service.create_booking(
-        session, _data(resource, btype, start_time=datetime.time(18, 0), end_time=datetime.time(19, 0))
+        session,
+        _data(resource, btype, start_time=datetime.time(18, 0), end_time=datetime.time(19, 0)),
     )
     b2 = booking_service.create_booking(
-        session, _data(resource, btype, start_time=datetime.time(19, 0), end_time=datetime.time(20, 0))
+        session,
+        _data(resource, btype, start_time=datetime.time(19, 0), end_time=datetime.time(20, 0)),
     )
     with pytest.raises(ConflictError):
         booking_service.update_booking(
@@ -141,7 +143,8 @@ def test_validation_rejects_bad_times(session):
     resource, btype = _seed(session)
     with pytest.raises(ValidationError):
         booking_service.create_booking(
-            session, _data(resource, btype, start_time=datetime.time(20, 0), end_time=datetime.time(18, 0))
+            session,
+            _data(resource, btype, start_time=datetime.time(20, 0), end_time=datetime.time(18, 0)),
         )
 
 

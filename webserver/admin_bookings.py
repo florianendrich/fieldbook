@@ -1,4 +1,4 @@
-from datetime import date as date_type
+from datetime import date
 
 from flask import flash, redirect, render_template, request, url_for
 from flask_login import login_required
@@ -22,8 +22,8 @@ def _booking_form(booking=None, date_str=None):
         (r.id, r.name) for r in resource_controller.list_all() if r.active
     ]
     form.type_id.choices = [(t.id, t.name) for t in booking_type_controller.list_all()]
-    form.booker_id.choices = [("", "–")] + [(b.id, b.name) for b in booker_controller.list_all()]
-    form.contact_id.choices = [("", "–")] + [(c.id, c.name) for c in contact_controller.list_all()]
+    form.booker_id.choices = [("", "-")] + [(b.id, b.name) for b in booker_controller.list_all()]
+    form.contact_id.choices = [("", "-")] + [(c.id, c.name) for c in contact_controller.list_all()]
 
     if request.method == "GET":
         if booking is not None:
@@ -41,7 +41,7 @@ def _booking_form(booking=None, date_str=None):
             form.public_note.data = booking.public_note
             form.show_public.data = booking.show_public
         elif date_str:
-            form.date.data = date_type.fromisoformat(date_str)
+            form.date.data = date.fromisoformat(date_str)
     return form
 
 
@@ -59,10 +59,12 @@ def _booking_data(form):
 def admin_bookings():
     date_str = request.args.get("date") or clock.today().isoformat()
     try:
-        day = date_type.fromisoformat(date_str)
+        day = date.fromisoformat(date_str)
     except ValueError:
         day = clock.today()
-    return render_template("admin/bookings/list.html", day=day, bookings=booking_controller.list_for_date(day))
+    return render_template(
+        "admin/bookings/list.html", day=day, bookings=booking_controller.list_for_date(day)
+    )
 
 
 @app.route("/admin/bookings/new", methods=["GET", "POST"])
