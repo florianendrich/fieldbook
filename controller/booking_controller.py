@@ -8,6 +8,9 @@ class BookingController:
     def list_for_date(self, day):
         return booking_service.list_bookings_for_date(self.session, day)
 
+    def list_between(self, start, end):
+        return booking_service.list_bookings_between(self.session, start, end)
+
     def get(self, booking_id):
         return booking_service.get_booking(self.session, booking_id)
 

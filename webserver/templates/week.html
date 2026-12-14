@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Woche {{ monday.isoformat() }}{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 1200px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+    <a class="btn" href="{{ url_for('week', date_str=prev_week.isoformat()) }}">← Vorwoche</a>
+    <div style="text-align:center;">
+      <h1 style="margin:0;">Woche {{ monday.strftime('%d.%m.') }}–{{ days[6].strftime('%d.%m.%Y') }}</h1>
+      <div style="margin-top:.25rem;">
+        <a href="{{ url_for('day', date_str=monday.isoformat()) }}">Tag</a> ·
+        <a href="{{ url_for('week', date_str=monday.isoformat()) }}">Woche</a> ·
+        <a href="{{ url_for('month', date_str=monday.strftime('%Y-%m')) }}">Monat</a>
+      </div>
+    </div>
+    <a class="btn" href="{{ url_for('week', date_str=next_week.isoformat()) }}">Nächste Woche →</a>
+  </div>
+
+  {% include "_public_filter.html" %}
+
+  <div style="display:grid; grid-template-columns: repeat(7, 1fr); gap:.5rem;">
+    {% for d in days %}
+    <div class="card" style="padding:.5rem; min-height:120px;">
+      <div style="text-align:center; margin-bottom:.25rem;">
+        <strong>{{ d | day_name }}</strong><br>
+        <span class="muted">{{ d.strftime('%d.%m.') }}</span>
+      </div>
+      {% for b in by_day[d] %}
+        <a href="{{ url_for('booking_detail', booking_id=b.id) }}"
+           style="display:block; background:{{ b.type_color or '#15803d' }}; color:#fff; font-size:.7rem; padding:2px 4px; border-radius:2px; margin-bottom:2px; text-decoration:none; overflow:hidden; white-space:nowrap;">
+          {{ b.start_time.strftime('%H:%M') }} {{ b.type_name }}
+        </a>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

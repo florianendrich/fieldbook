@@ -11,6 +11,21 @@ WEEKDAY_NAMES = [
     "Sonntag",
 ]
 
+MONTH_NAMES = [
+    "Januar",
+    "Februar",
+    "März",
+    "April",
+    "Mai",
+    "Juni",
+    "Juli",
+    "August",
+    "September",
+    "Oktober",
+    "November",
+    "Dezember",
+]
+
 
 @app.template_filter("area_label")
 def area_label(mask):
@@ -27,3 +42,13 @@ def interval_label(interval):
     if interval == 1:
         return "wöchentlich"
     return f"alle {interval} Wochen"
+
+
+@app.template_filter("day_name")
+def day_name(value):
+    return WEEKDAY_NAMES[value.weekday()]
+
+
+@app.template_filter("month_name")
+def month_name(value):
+    return MONTH_NAMES[value.month - 1]

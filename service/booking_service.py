@@ -24,6 +24,20 @@ def list_bookings_for_date(session, day):
     return [b for b in bookings if b.recurrence_status != "cancelled"]
 
 
+def list_bookings_between(session, start, end):
+    bookings = session.scalars(
+        select(Booking)
+        .options(
+            selectinload(Booking.type),
+            selectinload(Booking.booker),
+            selectinload(Booking.resource),
+        )
+        .where(Booking.date >= start, Booking.date <= end)
+        .order_by(Booking.date, Booking.start_time)
+    ).all()
+    return [b for b in bookings if b.recurrence_status != "cancelled"]
+
+
 def get_booking(session, booking_id):
     booking = session.get(Booking, booking_id)
     if booking is None:
