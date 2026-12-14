@@ -48,3 +48,20 @@ def test_is_valid_mask():
     assert not areas.is_valid_mask(-1)
     for mask in range(1, 16):
         assert areas.is_valid_mask(mask)
+
+
+def test_runs():
+    assert areas.runs(areas.WHOLE) == [(0, 4)]
+    assert areas.runs(areas.HALF_1) == [(0, 2)]
+    assert areas.runs(areas.HALF_2) == [(2, 2)]
+    assert areas.runs(1) == [(0, 1)]
+    assert areas.runs(13) == [(0, 1), (2, 2)]  # Q1 + Q3+Q4
+    assert areas.runs(5) == [(0, 1), (2, 1)]  # Q1 + Q3
+
+
+def test_label():
+    assert areas.label(areas.WHOLE) == "Ganzes Feld"
+    assert areas.label(areas.HALF_1) == "Hälfte 1"
+    assert areas.label(areas.HALF_2) == "Hälfte 2"
+    assert areas.label(13) == "Q1 + Q3 + Q4"
+    assert areas.label(0) == "–"

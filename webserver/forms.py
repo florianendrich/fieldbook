@@ -1,11 +1,13 @@
 from flask_wtf import FlaskForm
 from wtforms import (
     BooleanField,
+    DateField,
     IntegerField,
     SelectField,
     SelectMultipleField,
     StringField,
     TextAreaField,
+    TimeField,
 )
 from wtforms.validators import DataRequired, Optional
 
@@ -54,3 +56,30 @@ class SettingsForm(FlaskForm):
     public_show_contact_phone = BooleanField("Telefon öffentlich anzeigen")
     public_show_contact_email = BooleanField("E-Mail öffentlich anzeigen")
     public_show_size = BooleanField("Größe öffentlich anzeigen")
+
+
+def optional_int(value):
+    if value in (None, "", "None"):
+        return None
+    return int(value)
+
+
+class BookingForm(FlaskForm):
+    resource_id = SelectField("Ressource", coerce=int, validators=[DataRequired()])
+    type_id = SelectField("Buchungsart", coerce=int, validators=[DataRequired()])
+    areas = SelectMultipleField(
+        "Bereiche",
+        coerce=int,
+        choices=[(1, "Q1"), (2, "Q2"), (4, "Q3"), (8, "Q4")],
+        validators=[DataRequired()],
+    )
+    date = DateField("Datum", format="%Y-%m-%d", validators=[DataRequired()])
+    start_time = TimeField("Start", format="%H:%M", validators=[DataRequired()])
+    end_time = TimeField("Ende", format="%H:%M", validators=[DataRequired()])
+    title = StringField("Titel", validators=[Optional()])
+    booker_id = SelectField("Bucher", coerce=optional_int, validators=[Optional()])
+    contact_id = SelectField("Kontakt", coerce=optional_int, validators=[Optional()])
+    size = IntegerField("Größe", validators=[Optional()])
+    internal_note = TextAreaField("Interne Notiz", validators=[Optional()])
+    public_note = TextAreaField("Öffentliche Notiz", validators=[Optional()])
+    show_public = BooleanField("Öffentlich sichtbar", default=True)

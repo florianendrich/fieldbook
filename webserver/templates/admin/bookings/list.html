@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% block title %}Buchungen{% endblock %}
+{% block admin_content %}
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h1>Buchungen</h1>
+    <a href="{{ url_for('admin_booking_new', date=day.isoformat()) }}" class="btn btn-primary">Neue Buchung</a>
+  </div>
+  <form method="get" style="margin-bottom:1rem; display:flex; gap:.5rem; align-items:center;">
+    <input type="date" name="date" value="{{ day.isoformat() }}" class="input" style="width:auto;">
+    <button type="submit" class="btn">Anzeigen</button>
+    <a class="btn" href="{{ url_for('day', date_str=day.isoformat()) }}">Tagesansicht</a>
+  </form>
+  {% if bookings %}
+  <table>
+    <thead><tr><th>Zeit</th><th>Ressource</th><th>Art</th><th>Titel</th><th>Bucher</th><th>Bereich</th><th></th></tr></thead>
+    <tbody>
+      {% for b in bookings %}
+      <tr>
+        <td>{{ b.start_time.strftime('%H:%M') }}–{{ b.end_time.strftime('%H:%M') }}</td>
+        <td>{{ b.resource.name }}</td>
+        <td>{{ b.type.name }}</td>
+        <td>{{ b.title or '–' }}</td>
+        <td>{{ b.booker.name if b.booker else '–' }}</td>
+        <td>{{ b.areas_mask | area_label }}</td>
+        <td style="text-align:right; white-space:nowrap;">
+          <a href="{{ url_for('admin_booking_edit', booking_id=b.id) }}" class="btn btn-sm">Bearbeiten</a>
+          <form method="post" action="{{ url_for('admin_booking_delete', booking_id=b.id) }}" style="display:inline;" onsubmit="return confirm('Wirklich löschen?');">
+            <button type="submit" class="btn btn-sm btn-danger">Löschen</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Keine Buchungen an diesem Tag.</p>
+  {% endif %}
+</div>
+{% endblock %}

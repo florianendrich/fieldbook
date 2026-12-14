@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Belegung {{ day.isoformat() }}{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 1200px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+    <a class="btn" href="{{ url_for('day', date_str=prev_day.isoformat()) }}">← Vortag</a>
+    <h1 style="margin:0;">{{ day.strftime('%A, %d.%m.%Y') }}</h1>
+    <a class="btn" href="{{ url_for('day', date_str=next_day.isoformat()) }}">Nächster Tag →</a>
+  </div>
+
+  {% for r in resources %}
+    <div class="card" style="margin-bottom:1rem; padding:1rem;">
+      <div style="display:flex; justify-content:space-between;">
+        <strong>{{ r.name }}</strong>
+        <span class="muted">{{ r.size or '' }}</span>
+      </div>
+      <div style="position:relative; height:160px; margin-top:.5rem; background:#fafafa; border:1px solid #eee; border-radius:4px;">
+        {% for block in blocks_by_resource[r.id] %}
+          {% set b = block.booking %}
+          <div style="position:absolute; left:{{ '%.2f'|format(block.left_pct) }}%; width:{{ '%.2f'|format(block.width_pct) }}%; top:{{ '%.2f'|format(block.top_pct) }}%; height:{{ '%.2f'|format(block.height_pct) }}%; background:{{ b.type.color or '#15803d' }}; border:1px solid #fff; box-sizing:border-box; color:#fff; font-size:.72rem; overflow:hidden; padding:2px 4px; border-radius:2px;"
+               title="{{ b.start_time.strftime('%H:%M') }}–{{ b.end_time.strftime('%H:%M') }} · {{ b.type.name }}{% if b.booker %} · {{ b.booker.name }}{% endif %}">
+            <span style="white-space:nowrap;">{{ b.start_time.strftime('%H:%M') }} {{ b.type.name }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% else %}
+    <p class="muted">Keine aktiven Ressourcen angelegt.</p>
+  {% endfor %}
+</div>
+{% endblock %}

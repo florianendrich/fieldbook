@@ -6,7 +6,7 @@ from database.models.booking import Booking
 from database.models.booking_type import BookingType
 from database.models.resource import Resource
 from service import areas, booking_service
-from service.errors import ConflictError
+from service.errors import ConflictError, ValidationError
 
 D = datetime.date(2026, 12, 14)
 
@@ -85,3 +85,74 @@ def test_exclude_id_ignores_own_booking(session):
         session, _booking(resource, btype), exclude_id=existing.id
     )
     assert conflicts == []
+
+
+def _data(resource, btype, **kw):
+    defaults = dict(
+        resource_id=resource.id,
+        type_id=btype.id,
+        areas_mask=15,
+        date=D,
+        start_time=datetime.time(18, 0),
+        end_time=datetime.time(20, 0),
+    )
+    defaults.update(kw)
+    return defaults
+
+
+def test_create_booking(session):
+    resource, btype = _seed(session)
+    b = booking_service.create_booking(session, _data(resource, btype))
+    assert b.id is not None
+    assert b.show_public is True
+
+
+def test_create_rejects_overlap(session):
+    resource, btype = _seed(session)
+    booking_service.create_booking(session, _data(resource, btype))
+    with pytest.raises(ConflictError):
+        booking_service.create_booking(session, _data(resource, btype))
+
+
+def test_update_allows_own_slot(session):
+    resource, btype = _seed(session)
+    b = booking_service.create_booking(session, _data(resource, btype))
+    booking_service.update_booking(session, b.id, _data(resource, btype, title="geändert"))
+    assert booking_service.get_booking(session, b.id).title == "geändert"
+
+
+def test_update_rejects_conflict_with_other(session):
+    resource, btype = _seed(session)
+    booking_service.create_booking(
+        session, _data(resource, btype, start_time=datetime.time(18, 0), end_time=datetime.time(19, 0))
+    )
+    b2 = booking_service.create_booking(
+        session, _data(resource, btype, start_time=datetime.time(19, 0), end_time=datetime.time(20, 0))
+    )
+    with pytest.raises(ConflictError):
+        booking_service.update_booking(
+            session,
+            b2.id,
+            _data(resource, btype, start_time=datetime.time(18, 30), end_time=datetime.time(20, 0)),
+        )
+
+
+def test_validation_rejects_bad_times(session):
+    resource, btype = _seed(session)
+    with pytest.raises(ValidationError):
+        booking_service.create_booking(
+            session, _data(resource, btype, start_time=datetime.time(20, 0), end_time=datetime.time(18, 0))
+        )
+
+
+def test_validation_rejects_bad_mask(session):
+    resource, btype = _seed(session)
+    with pytest.raises(ValidationError):
+        booking_service.create_booking(session, _data(resource, btype, areas_mask=0))
+
+
+def test_delete_booking(session):
+    resource, btype = _seed(session)
+    b = booking_service.create_booking(session, _data(resource, btype))
+    booking_service.delete_booking(session, b.id)
+    assert booking_service.list_bookings_for_date(session, D) == []

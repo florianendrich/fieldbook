@@ -1,0 +1,105 @@
+from datetime import date as date_type
+
+from flask import flash, redirect, render_template, request, url_for
+from flask_login import login_required
+
+from controller import (
+    booker_controller,
+    booking_controller,
+    booking_type_controller,
+    contact_controller,
+    resource_controller,
+)
+from service import areas, clock
+from service.errors import ServiceError
+from webserver import app
+from webserver.forms import BookingForm
+
+
+def _booking_form(booking=None, date_str=None):
+    form = BookingForm()
+    form.resource_id.choices = [
+        (r.id, r.name) for r in resource_controller.list_all() if r.active
+    ]
+    form.type_id.choices = [(t.id, t.name) for t in booking_type_controller.list_all()]
+    form.booker_id.choices = [("", "–")] + [(b.id, b.name) for b in booker_controller.list_all()]
+    form.contact_id.choices = [("", "–")] + [(c.id, c.name) for c in contact_controller.list_all()]
+
+    if request.method == "GET":
+        if booking is not None:
+            form.resource_id.data = booking.resource_id
+            form.type_id.data = booking.type_id
+            form.areas.data = areas.quarters(booking.areas_mask)
+            form.date.data = booking.date
+            form.start_time.data = booking.start_time
+            form.end_time.data = booking.end_time
+            form.title.data = booking.title
+            form.booker_id.data = booking.booker_id
+            form.contact_id.data = booking.contact_id
+            form.size.data = booking.size
+            form.internal_note.data = booking.internal_note
+            form.public_note.data = booking.public_note
+            form.show_public.data = booking.show_public
+        elif date_str:
+            form.date.data = date_type.fromisoformat(date_str)
+    return form
+
+
+def _booking_data(form):
+    data = dict(form.data)
+    mask = 0
+    for q in form.areas.data or []:
+        mask |= q
+    data["areas_mask"] = mask
+    return data
+
+
+@app.route("/admin/bookings")
+@login_required
+def admin_bookings():
+    date_str = request.args.get("date") or clock.today().isoformat()
+    try:
+        day = date_type.fromisoformat(date_str)
+    except ValueError:
+        day = clock.today()
+    return render_template("admin/bookings/list.html", day=day, bookings=booking_controller.list_for_date(day))
+
+
+@app.route("/admin/bookings/new", methods=["GET", "POST"])
+@login_required
+def admin_booking_new():
+    form = _booking_form(date_str=request.args.get("date"))
+    if form.validate_on_submit():
+        try:
+            booking_controller.create(_booking_data(form))
+            flash("Buchung gespeichert.", "success")
+            return redirect(url_for("admin_bookings", date=form.date.data.isoformat()))
+        except ServiceError as e:
+            flash(str(e), "danger")
+    return render_template("admin/bookings/form.html", form=form, title="Neue Buchung")
+
+
+@app.route("/admin/bookings/<int:booking_id>/edit", methods=["GET", "POST"])
+@login_required
+def admin_booking_edit(booking_id):
+    booking = booking_controller.get(booking_id)
+    form = _booking_form(booking=booking)
+    if form.validate_on_submit():
+        try:
+            booking_controller.update(booking_id, _booking_data(form))
+            flash("Buchung gespeichert.", "success")
+            return redirect(url_for("admin_bookings", date=form.date.data.isoformat()))
+        except ServiceError as e:
+            flash(str(e), "danger")
+    return render_template("admin/bookings/form.html", form=form, title="Buchung bearbeiten")
+
+
+@app.route("/admin/bookings/<int:booking_id>/delete", methods=["POST"])
+@login_required
+def admin_booking_delete(booking_id):
+    try:
+        booking_controller.delete(booking_id)
+        flash("Buchung gelöscht.", "success")
+    except ServiceError as e:
+        flash(str(e), "danger")
+    return redirect(url_for("admin_bookings"))

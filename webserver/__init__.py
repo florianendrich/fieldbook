@@ -34,6 +34,7 @@ csrf = CSRFProtect(app)
 from . import (  # noqa: E402, F401
     admin,
     admin_bookers,
+    admin_bookings,
     admin_contacts,
     admin_resources,
     admin_settings,
@@ -41,4 +42,6 @@ from . import (  # noqa: E402, F401
     auth,
     base,
     cli,
+    day,
+    filters,
 )
