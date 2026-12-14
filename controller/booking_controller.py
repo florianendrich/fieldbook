@@ -19,3 +19,9 @@ class BookingController:
 
     def delete(self, booking_id):
         return booking_service.delete_booking(self.session, booking_id)
+
+    def cancel(self, booking_id):
+        return booking_service.cancel_booking(self.session, booking_id)
+
+    def reactivate(self, booking_id):
+        return booking_service.reactivate_booking(self.session, booking_id)

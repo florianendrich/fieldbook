@@ -83,3 +83,45 @@ class BookingForm(FlaskForm):
     internal_note = TextAreaField("Interne Notiz", validators=[Optional()])
     public_note = TextAreaField("Öffentliche Notiz", validators=[Optional()])
     show_public = BooleanField("Öffentlich sichtbar", default=True)
+
+
+WEEKDAY_CHOICES = [
+    (0, "Montag"),
+    (1, "Dienstag"),
+    (2, "Mittwoch"),
+    (3, "Donnerstag"),
+    (4, "Freitag"),
+    (5, "Samstag"),
+    (6, "Sonntag"),
+]
+
+
+class BookingSeriesForm(FlaskForm):
+    resource_id = SelectField("Ressource", coerce=int, validators=[DataRequired()])
+    type_id = SelectField("Buchungsart", coerce=int, validators=[DataRequired()])
+    areas = SelectMultipleField(
+        "Bereiche",
+        coerce=int,
+        choices=[(1, "Q1"), (2, "Q2"), (4, "Q3"), (8, "Q4")],
+        validators=[DataRequired()],
+    )
+    weekday = SelectField("Wochentag", coerce=int, choices=WEEKDAY_CHOICES, validators=[DataRequired()])
+    start_date = DateField("Von", format="%Y-%m-%d", validators=[DataRequired()])
+    end_date = DateField("Bis", format="%Y-%m-%d", validators=[DataRequired()])
+    start_time = TimeField("Start", format="%H:%M", validators=[DataRequired()])
+    end_time = TimeField("Ende", format="%H:%M", validators=[DataRequired()])
+    interval = SelectField(
+        "Intervall",
+        coerce=int,
+        choices=[(1, "wöchentlich"), (2, "alle 2 Wochen"), (3, "alle 3 Wochen"), (4, "alle 4 Wochen")],
+        default=1,
+    )
+    title = StringField("Titel", validators=[Optional()])
+    booker_id = SelectField("Bucher", coerce=optional_int, validators=[Optional()])
+    contact_id = SelectField("Kontakt", coerce=optional_int, validators=[Optional()])
+    size = IntegerField("Größe", validators=[Optional()])
+    internal_note = TextAreaField("Interne Notiz", validators=[Optional()])
+    public_note = TextAreaField("Öffentliche Notiz", validators=[Optional()])
+    show_public = BooleanField("Öffentlich sichtbar", default=True)
+    skip_holidays = BooleanField("Feiertage überspringen", default=True)
+    confirm = BooleanField("Vorschau geprüft — Buchungen anlegen")

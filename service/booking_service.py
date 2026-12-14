@@ -11,7 +11,7 @@ from service.errors import ConflictError, NotFoundError, ValidationError
 
 
 def list_bookings_for_date(session, day):
-    return session.scalars(
+    bookings = session.scalars(
         select(Booking)
         .options(
             selectinload(Booking.type),
@@ -21,6 +21,7 @@ def list_bookings_for_date(session, day):
         .where(Booking.date == day)
         .order_by(Booking.start_time)
     ).all()
+    return [b for b in bookings if b.recurrence_status != "cancelled"]
 
 
 def get_booking(session, booking_id):
@@ -42,6 +43,24 @@ def create_booking(session, data):
 def update_booking(session, booking_id, data):
     booking = get_booking(session, booking_id)
     _apply(session, booking, data)
+    if booking.series_id is not None:
+        booking.recurrence_status = "edited"
+    ensure_no_conflict(session, booking, exclude_id=booking.id)
+    session.commit()
+    return booking
+
+
+def cancel_booking(session, booking_id):
+    """Skip/cancel a single occurrence: frees its area, keeps it linked to the series."""
+    booking = get_booking(session, booking_id)
+    booking.recurrence_status = "cancelled"
+    session.commit()
+    return booking
+
+
+def reactivate_booking(session, booking_id):
+    booking = get_booking(session, booking_id)
+    booking.recurrence_status = "active"
     ensure_no_conflict(session, booking, exclude_id=booking.id)
     session.commit()
     return booking
@@ -54,7 +73,7 @@ def delete_booking(session, booking_id):
 
 
 def find_conflicts(session, candidate, exclude_id=None) -> list[Booking]:
-    """Return existing bookings that conflict with `candidate`."""
+    """Return existing (non-cancelled) bookings that conflict with `candidate`."""
     stmt = select(Booking).where(
         Booking.resource_id == candidate.resource_id,
         Booking.date == candidate.date,
@@ -65,7 +84,8 @@ def find_conflicts(session, candidate, exclude_id=None) -> list[Booking]:
     return [
         booking
         for booking in session.scalars(stmt).all()
-        if conflict.bookings_conflict(booking, candidate)
+        if booking.recurrence_status != "cancelled"
+        and conflict.bookings_conflict(booking, candidate)
     ]
 
 

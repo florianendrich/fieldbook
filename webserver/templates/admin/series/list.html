@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}
+{% block title %}Serien{% endblock %}
+{% block admin_content %}
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h1>Serien</h1>
+    <a href="{{ url_for('admin_series_new') }}" class="btn btn-primary">Neue Serie</a>
+  </div>
+  {% if series_list %}
+  <table>
+    <thead><tr><th>Wochentag</th><th>Zeit</th><th>Ressource</th><th>Zeitraum</th><th>Intervall</th><th></th></tr></thead>
+    <tbody>
+      {% for s in series_list %}
+      <tr>
+        <td>{{ s.weekday | weekday_name }}</td>
+        <td>{{ s.start_time.strftime('%H:%M') }}–{{ s.end_time.strftime('%H:%M') }}</td>
+        <td>{{ s.resource.name }}</td>
+        <td>{{ s.start_date.isoformat() }} – {{ s.end_date.isoformat() }}</td>
+        <td>{{ s.interval | interval_label }}</td>
+        <td style="text-align:right; white-space:nowrap;">
+          <a href="{{ url_for('admin_series_detail', series_id=s.id) }}" class="btn btn-sm">Details</a>
+          <form method="post" action="{{ url_for('admin_series_delete', series_id=s.id) }}" style="display:inline;" onsubmit="return confirm('Serie und alle Buchungen löschen?');">
+            <button type="submit" class="btn btn-sm btn-danger">Löschen</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Noch keine Serien angelegt.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -105,3 +105,25 @@ def admin_booking_delete(booking_id):
     except ServiceError as e:
         flash(str(e), "danger")
     return redirect(url_for("admin_bookings"))
+
+
+@app.route("/admin/bookings/<int:booking_id>/cancel", methods=["POST"])
+@login_required
+def admin_booking_cancel(booking_id):
+    try:
+        booking_controller.cancel(booking_id)
+        flash("Buchung ausgelassen (Slot freigegeben).", "success")
+    except ServiceError as e:
+        flash(str(e), "danger")
+    return redirect(request.referrer or url_for("admin_bookings"))
+
+
+@app.route("/admin/bookings/<int:booking_id>/reactivate", methods=["POST"])
+@login_required
+def admin_booking_reactivate(booking_id):
+    try:
+        booking_controller.reactivate(booking_id)
+        flash("Buchung wieder aktiviert.", "success")
+    except ServiceError as e:
+        flash(str(e), "danger")
+    return redirect(request.referrer or url_for("admin_bookings"))

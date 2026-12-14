@@ -1,0 +1,63 @@
+{% extends "admin/base.html" %}
+{% from "_formhelpers.html" import render_field %}
+{% block title %}{{ title }}{% endblock %}
+{% block admin_content %}
+<div class="card">
+  <h1>{{ title }}</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {{ render_field(form.resource_id) }}
+    {{ render_field(form.type_id) }}
+    {{ render_field(form.weekday) }}
+    <div style="display:flex; gap:1rem;">
+      <div style="flex:1;">{{ render_field(form.start_date, type="date") }}</div>
+      <div style="flex:1;">{{ render_field(form.end_date, type="date") }}</div>
+    </div>
+    <div style="display:flex; gap:1rem;">
+      <div style="flex:1;">{{ render_field(form.start_time, type="time") }}</div>
+      <div style="flex:1;">{{ render_field(form.end_time, type="time") }}</div>
+    </div>
+    {{ render_field(form.interval) }}
+    {{ render_field(form.areas) }}
+    <div style="margin-bottom:1rem;">
+      <button type="button" class="btn btn-sm" onclick="setAreas([1,2,4,8])">Ganzes Feld</button>
+      <button type="button" class="btn btn-sm" onclick="setAreas([1,2])">Hälfte 1</button>
+      <button type="button" class="btn btn-sm" onclick="setAreas([4,8])">Hälfte 2</button>
+    </div>
+    {{ render_field(form.title) }}
+    {{ render_field(form.booker_id) }}
+    {{ render_field(form.contact_id) }}
+    {{ render_field(form.size) }}
+    {{ render_field(form.internal_note) }}
+    {{ render_field(form.public_note) }}
+    {{ render_field(form.show_public) }}
+    {{ render_field(form.skip_holidays) }}
+
+    {% if preview %}
+      <div style="background:#fafafa; border:1px solid #eee; border-radius:4px; padding:1rem; margin-bottom:1rem;">
+        <h2 style="margin-top:0;">Vorschau ({{ preview | length }} Termine)</h2>
+        <ul style="margin:0; padding-left:1.25rem;">
+          {% for p in preview %}
+            <li>
+              {{ p.date.isoformat() }} ({{ p.date.strftime('%A') }})
+              {% if p.skip_holiday %}<span style="color:#a00;">– Feiertag, wird übersprungen</span>{% endif %}
+              {% if p.conflicts %}<span style="color:#a00;">– Konflikt ({{ p.conflicts | length }}), wird übersprungen</span>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {{ render_field(form.confirm) }}
+    {% endif %}
+
+    <button type="submit" class="btn btn-primary">{% if preview %}Bestätigen{% else %}Vorschau{% endif %}</button>
+    <a href="{{ url_for('admin_series') }}" class="btn">Abbrechen</a>
+  </form>
+</div>
+<script>
+function setAreas(vals) {
+  document.querySelectorAll('select[name="areas"] option').forEach(function (o) {
+    o.selected = vals.indexOf(parseInt(o.value, 10)) !== -1;
+  });
+}
+</script>
+{% endblock %}

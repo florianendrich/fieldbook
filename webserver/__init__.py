@@ -37,6 +37,7 @@ from . import (  # noqa: E402, F401
     admin_bookings,
     admin_contacts,
     admin_resources,
+    admin_series,
     admin_settings,
     admin_types,
     auth,
