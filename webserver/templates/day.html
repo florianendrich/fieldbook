@@ -3,16 +3,16 @@
 {% block content %}
 <div class="container" style="max-width: 1200px;">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-    <a class="btn" href="{{ url_for('day', date_str=prev_day.isoformat()) }}">← Vortag</a>
+    <a class="btn" href="{{ url_for('day', date_str=prev_day.isoformat()) }}">{{ _('← Vortag') }}</a>
     <div style="text-align:center;">
-      <h1 style="margin:0;">{{ day | day_name }}, {{ day.strftime('%d.%m.%Y') }}</h1>
+      <h1 style="margin:0;">{{ day | format_date }}</h1>
       <div style="margin-top:.25rem;">
-        <a href="{{ url_for('day', date_str=day.isoformat()) }}">Tag</a> ·
-        <a href="{{ url_for('week', date_str=day.isoformat()) }}">Woche</a> ·
-        <a href="{{ url_for('month', date_str=day.strftime('%Y-%m')) }}">Monat</a>
+        <a href="{{ url_for('day', date_str=day.isoformat()) }}">{{ _('Tag') }}</a> ·
+        <a href="{{ url_for('week', date_str=day.isoformat()) }}">{{ _('Woche') }}</a> ·
+        <a href="{{ url_for('month', date_str=day.strftime('%Y-%m')) }}">{{ _('Monat') }}</a>
       </div>
     </div>
-    <a class="btn" href="{{ url_for('day', date_str=next_day.isoformat()) }}">Nächster Tag →</a>
+    <a class="btn" href="{{ url_for('day', date_str=next_day.isoformat()) }}">{{ _('Nächster Tag →') }}</a>
   </div>
 
   {% include "_public_filter.html" %}
@@ -35,7 +35,7 @@
       </div>
     </div>
   {% else %}
-    <p class="muted">Keine aktiven Ressourcen angelegt.</p>
+    <p class="muted">{{ _('Keine aktiven Ressourcen angelegt.') }}</p>
   {% endfor %}
 </div>
 {% endblock %}

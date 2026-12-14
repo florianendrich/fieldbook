@@ -35,9 +35,14 @@
     .nav a:hover { color: #fff; }
     .muted { color: #666; font-size: .9rem; }
     .swatch { display: inline-block; width: 14px; height: 14px; border: 1px solid #ccc; border-radius: 3px; vertical-align: middle; }
+    .lang-switch { text-align: right; padding: .5rem 1rem 0; font-size: .85rem; }
   </style>
 </head>
 <body>
+  <div class="lang-switch">
+    <a href="{{ url_for('set_lang', code='de') }}">Deutsch</a> ·
+    <a href="{{ url_for('set_lang', code='en') }}">English</a>
+  </div>
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% for category, message in messages %}
       <div class="flash flash-{{ category }}">{{ message }}</div>

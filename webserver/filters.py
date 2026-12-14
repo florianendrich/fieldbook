@@ -1,3 +1,6 @@
+from babel.dates import format_date as babel_format_date
+from flask_babel import get_locale
+
 from service import areas
 from webserver import app
 
@@ -9,21 +12,6 @@ WEEKDAY_NAMES = [
     "Freitag",
     "Samstag",
     "Sonntag",
-]
-
-MONTH_NAMES = [
-    "Januar",
-    "Februar",
-    "März",
-    "April",
-    "Mai",
-    "Juni",
-    "Juli",
-    "August",
-    "September",
-    "Oktober",
-    "November",
-    "Dezember",
 ]
 
 
@@ -44,11 +32,6 @@ def interval_label(interval):
     return f"alle {interval} Wochen"
 
 
-@app.template_filter("day_name")
-def day_name(value):
-    return WEEKDAY_NAMES[value.weekday()]
-
-
-@app.template_filter("month_name")
-def month_name(value):
-    return MONTH_NAMES[value.month - 1]
+@app.template_filter("format_date")
+def format_date(value, fmt="full"):
+    return babel_format_date(value, format=fmt, locale=get_locale() or "de")

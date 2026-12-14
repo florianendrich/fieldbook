@@ -1,18 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Woche {{ monday.isoformat() }}{% endblock %}
+{% block title %}{{ _('Woche') }} {{ monday.isoformat() }}{% endblock %}
 {% block content %}
 <div class="container" style="max-width: 1200px;">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-    <a class="btn" href="{{ url_for('week', date_str=prev_week.isoformat()) }}">← Vorwoche</a>
+    <a class="btn" href="{{ url_for('week', date_str=prev_week.isoformat()) }}">{{ _('← Vorwoche') }}</a>
     <div style="text-align:center;">
-      <h1 style="margin:0;">Woche {{ monday.strftime('%d.%m.') }}–{{ days[6].strftime('%d.%m.%Y') }}</h1>
+      <h1 style="margin:0;">{{ _('Woche') }} {{ monday.strftime('%d.%m.') }}–{{ days[6].strftime('%d.%m.%Y') }}</h1>
       <div style="margin-top:.25rem;">
-        <a href="{{ url_for('day', date_str=monday.isoformat()) }}">Tag</a> ·
-        <a href="{{ url_for('week', date_str=monday.isoformat()) }}">Woche</a> ·
-        <a href="{{ url_for('month', date_str=monday.strftime('%Y-%m')) }}">Monat</a>
+        <a href="{{ url_for('day', date_str=monday.isoformat()) }}">{{ _('Tag') }}</a> ·
+        <a href="{{ url_for('week', date_str=monday.isoformat()) }}">{{ _('Woche') }}</a> ·
+        <a href="{{ url_for('month', date_str=monday.strftime('%Y-%m')) }}">{{ _('Monat') }}</a>
       </div>
     </div>
-    <a class="btn" href="{{ url_for('week', date_str=next_week.isoformat()) }}">Nächste Woche →</a>
+    <a class="btn" href="{{ url_for('week', date_str=next_week.isoformat()) }}">{{ _('Nächste Woche →') }}</a>
   </div>
 
   {% include "_public_filter.html" %}
@@ -21,7 +21,7 @@
     {% for d in days %}
     <div class="card" style="padding:.5rem; min-height:120px;">
       <div style="text-align:center; margin-bottom:.25rem;">
-        <strong>{{ d | day_name }}</strong><br>
+        <strong>{{ d | format_date('EEEE') }}</strong><br>
         <span class="muted">{{ d.strftime('%d.%m.') }}</span>
       </div>
       {% for b in by_day[d] %}

@@ -1,25 +1,25 @@
 {% extends "base.html" %}
-{% block title %}Monat {{ first.strftime('%Y-%m') }}{% endblock %}
+{% block title %}{{ _('Monat') }} {{ first.strftime('%Y-%m') }}{% endblock %}
 {% block content %}
 <div class="container" style="max-width: 1200px;">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-    <a class="btn" href="{{ url_for('month', date_str=prev_month.strftime('%Y-%m')) }}">← Vormonat</a>
+    <a class="btn" href="{{ url_for('month', date_str=prev_month.strftime('%Y-%m')) }}">{{ _('← Vormonat') }}</a>
     <div style="text-align:center;">
-      <h1 style="margin:0;">{{ first | month_name }} {{ first.year }}</h1>
+      <h1 style="margin:0;">{{ first | format_date('MMMM yyyy') }}</h1>
       <div style="margin-top:.25rem;">
-        <a href="{{ url_for('day', date_str=first.isoformat()) }}">Tag</a> ·
-        <a href="{{ url_for('week', date_str=first.isoformat()) }}">Woche</a> ·
-        <a href="{{ url_for('month', date_str=first.strftime('%Y-%m')) }}">Monat</a>
+        <a href="{{ url_for('day', date_str=first.isoformat()) }}">{{ _('Tag') }}</a> ·
+        <a href="{{ url_for('week', date_str=first.isoformat()) }}">{{ _('Woche') }}</a> ·
+        <a href="{{ url_for('month', date_str=first.strftime('%Y-%m')) }}">{{ _('Monat') }}</a>
       </div>
     </div>
-    <a class="btn" href="{{ url_for('month', date_str=next_month.strftime('%Y-%m')) }}">Nächster Monat →</a>
+    <a class="btn" href="{{ url_for('month', date_str=next_month.strftime('%Y-%m')) }}">{{ _('Nächster Monat →') }}</a>
   </div>
 
   {% include "_public_filter.html" %}
 
   <table style="table-layout:fixed;">
     <thead>
-      <tr>{% for d in weeks[0] %}<th>{{ d | day_name }}</th>{% endfor %}</tr>
+      <tr>{% for d in weeks[0] %}<th>{{ d | format_date('EEEE') }}</th>{% endfor %}</tr>
     </thead>
     <tbody>
       {% for week in weeks %}

@@ -1,4 +1,5 @@
-from flask import Flask
+from flask import Flask, request
+from flask_babel import Babel
 from flask_login import LoginManager
 from flask_wtf import CSRFProtect
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -29,6 +30,15 @@ login_manager.login_message = "Bitte melde dich an."
 login_manager.login_message_category = "warning"
 
 csrf = CSRFProtect(app)
+
+babel = Babel()
+
+
+def get_locale():
+    return request.cookies.get("lang") or "de"
+
+
+babel.init_app(app, locale_selector=get_locale)
 
 # Register routes and CLI commands after `app` exists (avoids circular imports).
 from . import (  # noqa: E402, F401

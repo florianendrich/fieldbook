@@ -1,0 +1,73 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en\n"
+
+msgid "Tag"
+msgstr "Day"
+
+msgid "Woche"
+msgstr "Week"
+
+msgid "Monat"
+msgstr "Month"
+
+msgid "← Vortag"
+msgstr "← Previous day"
+
+msgid "Nächster Tag →"
+msgstr "Next day →"
+
+msgid "← Vorwoche"
+msgstr "← Previous week"
+
+msgid "Nächste Woche →"
+msgstr "Next week →"
+
+msgid "← Vormonat"
+msgstr "← Previous month"
+
+msgid "Nächster Monat →"
+msgstr "Next month →"
+
+msgid "Alle Bucher"
+msgstr "All bookers"
+
+msgid "Alle Arten"
+msgstr "All types"
+
+msgid "Filtern"
+msgstr "Filter"
+
+msgid "Zurücksetzen"
+msgstr "Reset"
+
+msgid "Keine aktiven Ressourcen angelegt."
+msgstr "No active resources configured."
+
+msgid "Datum"
+msgstr "Date"
+
+msgid "Zeit"
+msgstr "Time"
+
+msgid "Ressource"
+msgstr "Resource"
+
+msgid "Bereich"
+msgstr "Area"
+
+msgid "Art"
+msgstr "Type"
+
+msgid "Bucher"
+msgstr "Booker"
+
+msgid "Hinweis"
+msgstr "Note"
+
+msgid "Zurück"
+msgstr "Back"
+
+msgid "Buchung"
+msgstr "Booking"
