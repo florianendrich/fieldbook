@@ -29,7 +29,9 @@ def test_expand_range():
 
 
 def test_is_holiday_and_list(session):
-    session.add(Holiday(date=datetime.date(2026, 1, 1), name="Neujahr", kind="public", region="DE-BY"))
+    session.add(
+        Holiday(date=datetime.date(2026, 1, 1), name="Neujahr", kind="public", region="DE-BY")
+    )
     session.flush()
 
     assert holiday_service.is_holiday(session, datetime.date(2026, 1, 1))

@@ -49,7 +49,7 @@ def _fetch(endpoint, country, region, valid_from, valid_to):
     try:
         with urllib.request.urlopen(url, timeout=20) as resp:
             return json.loads(resp.read().decode("utf-8"))
-    except Exception as e:  # noqa: BLE001 - report a single user-facing error
+    except Exception as e:
         raise ServiceError(f"Feiertage konnten nicht abgerufen werden: {e}") from e
 
 
