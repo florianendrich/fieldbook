@@ -4,7 +4,7 @@ def test_health_returns_ok(client):
     assert resp.get_json() == {"status": "ok"}
 
 
-def test_index_loads(client):
+def test_index_redirects_to_day(client):
     resp = client.get("/")
-    assert resp.status_code == 200
-    assert "fieldbook" in resp.get_data(as_text=True)
+    assert resp.status_code == 302
+    assert resp.headers["Location"].startswith("/day/")
