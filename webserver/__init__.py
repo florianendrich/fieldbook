@@ -31,4 +31,14 @@ login_manager.login_message_category = "warning"
 csrf = CSRFProtect(app)
 
 # Register routes and CLI commands after `app` exists (avoids circular imports).
-from . import admin, auth, base, cli  # noqa: E402, F401
+from . import (  # noqa: E402, F401
+    admin,
+    admin_bookers,
+    admin_contacts,
+    admin_resources,
+    admin_settings,
+    admin_types,
+    auth,
+    base,
+    cli,
+)

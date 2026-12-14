@@ -1,0 +1,25 @@
+{% extends "admin/base.html" %}
+{% from "_formhelpers.html" import render_field %}
+{% block title %}Einstellungen{% endblock %}
+{% block admin_content %}
+<div class="card">
+  <h1>Einstellungen</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <h2>Verein</h2>
+    {{ render_field(form.club_name) }}
+    {{ render_field(form.color_primary, type="color") }}
+    {{ render_field(form.color_secondary, type="color") }}
+    <h2>Belegung</h2>
+    {{ render_field(form.grid_minutes) }}
+    {{ render_field(form.region) }}
+    <h2>Öffentliche Sichtbarkeit</h2>
+    {{ render_field(form.public_show_booker) }}
+    {{ render_field(form.public_show_contact_name) }}
+    {{ render_field(form.public_show_contact_phone) }}
+    {{ render_field(form.public_show_contact_email) }}
+    {{ render_field(form.public_show_size) }}
+    <button type="submit" class="btn btn-primary">Speichern</button>
+  </form>
+</div>
+{% endblock %}

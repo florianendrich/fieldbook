@@ -1,0 +1,47 @@
+import pytest
+
+from database import database_controller
+from service import auth_service
+
+PASSWORD = "secret1234"
+
+
+@pytest.fixture(autouse=True)
+def _reset_limiter():
+    auth_service.reset_attempts()
+    yield
+    auth_service.reset_attempts()
+
+
+def _login(client):
+    auth_service.create_user(database_controller.session, "admin@example.com", PASSWORD)
+    client.post("/login", data={"email": "admin@example.com", "password": PASSWORD})
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["/admin/resources", "/admin/types", "/admin/bookers", "/admin/contacts", "/admin/settings"],
+)
+def test_admin_pages_load(client, path):
+    _login(client)
+    assert client.get(path).status_code == 200
+
+
+def test_create_resource_flow(client):
+    _login(client)
+    resp = client.post(
+        "/admin/resources/new",
+        data={"name": "Platz 1", "kind": "field", "size": "105 x 68 m", "sort_order": "0"},
+    )
+    assert resp.status_code == 302
+    assert "Platz 1" in client.get("/admin/resources").get_data(as_text=True)
+
+
+def test_settings_save(client):
+    _login(client)
+    resp = client.post(
+        "/admin/settings",
+        data={"grid_minutes": "30", "region": "DE-BY", "club_name": "FV Test"},
+    )
+    assert resp.status_code == 302
+    assert "FV Test" in client.get("/admin/settings").get_data(as_text=True)

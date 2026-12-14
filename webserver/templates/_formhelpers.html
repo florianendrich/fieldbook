@@ -1,0 +1,7 @@
+{% macro render_field(field, type=none) %}
+<div class="field">
+  {{ field.label }}
+  {% if type %}{{ field(class_="input", type=type) }}{% else %}{{ field(class_="input") }}{% endif %}
+  {% for error in field.errors %}<div class="error">{{ error }}</div>{% endfor %}
+</div>
+{% endmacro %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="nav">
+  <a href="{{ url_for('admin_index') }}"><strong>Admin</strong></a>
+  <a href="{{ url_for('admin_resources') }}">Ressourcen</a>
+  <a href="{{ url_for('admin_types') }}">Buchungsarten</a>
+  <a href="{{ url_for('admin_bookers') }}">Bucher</a>
+  <a href="{{ url_for('admin_contacts') }}">Kontakte</a>
+  <a href="{{ url_for('admin_settings') }}">Einstellungen</a>
+  <span style="flex:1"></span>
+  <form method="post" action="{{ url_for('logout') }}" style="margin:0;">
+    <button type="submit" class="btn" style="background:none;border:none;color:#e5e5e5;">Abmelden</button>
+  </form>
+</nav>
+<div class="container">
+  {% block admin_content %}{% endblock %}
+</div>
+{% endblock %}

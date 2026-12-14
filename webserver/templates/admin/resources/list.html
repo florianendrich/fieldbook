@@ -1,0 +1,33 @@
+{% extends "admin/base.html" %}
+{% block title %}Ressourcen{% endblock %}
+{% block admin_content %}
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h1>Ressourcen</h1>
+    <a href="{{ url_for('admin_resource_new') }}" class="btn btn-primary">Neue Ressource</a>
+  </div>
+  {% if resources %}
+  <table>
+    <thead><tr><th>Name</th><th>Art</th><th>Größe</th><th>Aktiv</th><th></th></tr></thead>
+    <tbody>
+      {% for r in resources %}
+      <tr>
+        <td>{{ r.name }}</td>
+        <td>{{ r.kind }}</td>
+        <td>{{ r.size or '–' }}</td>
+        <td>{{ 'Ja' if r.active else 'Nein' }}</td>
+        <td style="text-align:right; white-space:nowrap;">
+          <a href="{{ url_for('admin_resource_edit', resource_id=r.id) }}" class="btn btn-sm">Bearbeiten</a>
+          <form method="post" action="{{ url_for('admin_resource_delete', resource_id=r.id) }}" style="display:inline;" onsubmit="return confirm('Wirklich löschen?');">
+            <button type="submit" class="btn btn-sm btn-danger">Löschen</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Noch keine Ressourcen angelegt.</p>
+  {% endif %}
+</div>
+{% endblock %}

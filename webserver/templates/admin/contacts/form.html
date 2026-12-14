@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{% from "_formhelpers.html" import render_field %}
+{% block title %}{{ title }}{% endblock %}
+{% block admin_content %}
+<div class="card">
+  <h1>{{ title }}</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {{ render_field(form.name) }}
+    {{ render_field(form.phone) }}
+    {{ render_field(form.email) }}
+    {{ render_field(form.notes) }}
+    <button type="submit" class="btn btn-primary">Speichern</button>
+    <a href="{{ url_for('admin_contacts') }}" class="btn">Abbrechen</a>
+  </form>
+</div>
+{% endblock %}

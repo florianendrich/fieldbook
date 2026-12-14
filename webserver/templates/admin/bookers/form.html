@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% from "_formhelpers.html" import render_field %}
+{% block title %}{{ title }}{% endblock %}
+{% block admin_content %}
+<div class="card">
+  <h1>{{ title }}</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {{ render_field(form.name) }}
+    {{ render_field(form.kind) }}
+    {{ render_field(form.size) }}
+    {{ render_field(form.notes) }}
+    {{ render_field(form.contacts) }}
+    {{ render_field(form.active) }}
+    <button type="submit" class="btn btn-primary">Speichern</button>
+    <a href="{{ url_for('admin_bookers') }}" class="btn">Abbrechen</a>
+  </form>
+  <p class="muted">Kontakte können unter <a href="{{ url_for('admin_contacts') }}">Kontakte</a>
+     angelegt und hier einem Bucher zugeordnet werden.</p>
+</div>
+{% endblock %}

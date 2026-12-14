@@ -5,11 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Fußballfeld-Buchung{% endblock %}</title>
   <style>
+    :root { --primary: #15803d; --primary-dark: #14532d; }
+    * { box-sizing: border-box; }
     body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f5f5f5; color: #111; }
+    a { color: var(--primary); }
     .flash { padding: .75rem 1rem; margin: 1rem; border-radius: 4px; }
     .flash-error, .flash-danger { background: #fdecea; color: #a00; }
     .flash-warning { background: #fff4e5; color: #863; }
     .flash-success { background: #e8f5e9; color: #060; }
+    .container { max-width: 960px; margin: 0 auto; padding: 1rem; }
+    .card { background: #fff; padding: 1.5rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    h1 { margin-top: 0; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { text-align: left; padding: .6rem .75rem; border-bottom: 1px solid #eee; }
+    th { background: #fafafa; }
+    .btn { display: inline-block; padding: .45rem .9rem; border: 1px solid #ccc; border-radius: 4px; background: #fff; color: #111; text-decoration: none; cursor: pointer; font-size: .95rem; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+    .btn-sm { padding: .25rem .5rem; font-size: .85rem; }
+    .field { margin-bottom: 1rem; }
+    .field label { display: block; margin-bottom: .25rem; font-weight: 600; }
+    .input { width: 100%; padding: .5rem; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
+    textarea.input { min-height: 80px; }
+    .input[type="checkbox"] { width: auto; }
+    select.input[multiple] { min-height: 100px; }
+    .error { color: #a00; font-size: .85rem; }
+    .nav { background: #111; padding: .5rem 1rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+    .nav a { color: #e5e5e5; text-decoration: none; }
+    .nav a:hover { color: #fff; }
+    .muted { color: #666; font-size: .9rem; }
+    .swatch { display: inline-block; width: 14px; height: 14px; border: 1px solid #ccc; border-radius: 3px; vertical-align: middle; }
   </style>
 </head>
 <body>
