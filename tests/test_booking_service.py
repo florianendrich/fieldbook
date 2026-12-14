@@ -19,7 +19,13 @@ def _seed(session):
     return resource, btype
 
 
-def _booking(resource, btype, mask=areas.WHOLE, start=datetime.time(18, 0), end=datetime.time(20, 0)):
+def _booking(
+    resource,
+    btype,
+    mask=areas.WHOLE,
+    start=datetime.time(18, 0),
+    end=datetime.time(20, 0),
+):
     return Booking(
         resource_id=resource.id,
         areas_mask=mask,
@@ -47,7 +53,10 @@ def test_disjoint_area_no_conflict(session):
     resource, btype = _seed(session)
     session.add(_booking(resource, btype, mask=areas.HALF_1))
     session.flush()
-    assert booking_service.find_conflicts(session, _booking(resource, btype, mask=areas.HALF_2)) == []
+    conflicts = booking_service.find_conflicts(
+        session, _booking(resource, btype, mask=areas.HALF_2)
+    )
+    assert conflicts == []
 
 
 def test_non_overlapping_time_no_conflict(session):
@@ -72,4 +81,7 @@ def test_exclude_id_ignores_own_booking(session):
     existing = _booking(resource, btype)
     session.add(existing)
     session.flush()
-    assert booking_service.find_conflicts(session, _booking(resource, btype), exclude_id=existing.id) == []
+    conflicts = booking_service.find_conflicts(
+        session, _booking(resource, btype), exclude_id=existing.id
+    )
+    assert conflicts == []
