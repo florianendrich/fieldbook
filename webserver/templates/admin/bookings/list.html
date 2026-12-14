@@ -10,6 +10,7 @@
     <input type="date" name="date" value="{{ day.isoformat() }}" class="input" style="width:auto;">
     <button type="submit" class="btn">Anzeigen</button>
     <a class="btn" href="{{ url_for('day', date_str=day.isoformat()) }}">Tagesansicht</a>
+    <a class="btn" href="{{ url_for('print_internal', date_str=day.isoformat()) }}">Drucken (intern)</a>
   </form>
   {% if bookings %}
   <table>

@@ -4,6 +4,27 @@ contact phone/email, or size unless configured), so the public layer cannot leak
 from types import SimpleNamespace
 
 
+def to_print(booking, settings, internal=False):
+    """Projection for print views. Internal fields are only present when internal=True."""
+    return SimpleNamespace(
+        id=booking.id,
+        resource_id=booking.resource_id,
+        start_time=booking.start_time,
+        end_time=booking.end_time,
+        areas_mask=booking.areas_mask,
+        type_name=booking.type.name if booking.type else None,
+        type_color=booking.type.color if booking.type else None,
+        title=booking.title,
+        public_note=booking.public_note,
+        booker_name=booking.booker.name
+        if booking.booker and (internal or settings.public_show_booker)
+        else None,
+        contact_phone=(booking.contact.phone if booking.contact else None) if internal else None,
+        size=booking.size if internal or settings.public_show_size else None,
+        internal_note=booking.internal_note if internal else None,
+    )
+
+
 def to_public(booking, settings):
     return SimpleNamespace(
         id=booking.id,

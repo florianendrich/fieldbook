@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>{{ 'Interne Version' if internal else 'Öffentliche Version' }} — {{ day.isoformat() }}</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; color: #000; margin: 20px; }
+    h1 { font-size: 20px; margin-bottom: 2px; }
+    h2 { font-size: 16px; margin-top: 20px; }
+    h3 { font-size: 13px; margin-bottom: 4px; }
+    .label { font-size: 12px; color: #555; margin-bottom: 12px; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 16px; }
+    th, td { border: 1px solid #000; padding: 4px 6px; font-size: 11px; text-align: left; vertical-align: top; }
+    th { background: #eee; }
+    .swatch { display: inline-block; width: 10px; height: 10px; border: 1px solid #000; margin-right: 4px; vertical-align: middle; }
+    @media print {
+      .no-print { display: none; }
+      body { margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="margin-bottom:16px;">
+    <button onclick="window.print()">Drucken / Als PDF speichern</button>
+    <a href="{{ url_for('day', date_str=day.isoformat()) }}">Zurück</a>
+  </div>
+
+  <h1>{{ settings.club_name or 'Fußballfeld-Buchung' }} — Belegung {{ day | format_date }}</h1>
+  <div class="label">{{ 'Interne Version' if internal else 'Öffentliche Version' }}</div>
+
+  {% for r in resources %}
+    {% set rb = items | selectattr('resource_id', 'equalto', r.id) | list %}
+    {% if rb %}
+      <h2>{{ r.name }}</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>{{ _('Zeit') }}</th>
+            <th>{{ _('Bereich') }}</th>
+            <th>{{ _('Art') }}</th>
+            <th>Titel</th>
+            {% if internal %}<th>{{ _('Bucher') }}</th><th>Kontakt</th><th>Größe</th><th>Interne Notiz</th>{% else %}<th>{{ _('Bucher') }}</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in rb %}
+          <tr>
+            <td>{{ b.start_time.strftime('%H:%M') }}–{{ b.end_time.strftime('%H:%M') }}</td>
+            <td>{{ b.areas_mask | area_label }}</td>
+            <td><span class="swatch" style="background: {{ b.type_color or '#ccc' }};"></span>{{ b.type_name }}</td>
+            <td>{{ b.title or '' }}</td>
+            {% if internal %}
+            <td>{{ b.booker_name or '' }}</td>
+            <td>{{ b.contact_phone or '' }}</td>
+            <td>{{ b.size or '' }}</td>
+            <td>{{ b.internal_note or '' }}</td>
+            {% else %}
+            <td>{{ b.booker_name or '' }}</td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  {% else %}
+    <p>{{ _('Keine aktiven Ressourcen angelegt.') }}</p>
+  {% endfor %}
+</body>
+</html>

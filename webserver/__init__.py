@@ -55,4 +55,5 @@ from . import (  # noqa: E402, F401
     cli,
     day,
     filters,
+    print,
 )
