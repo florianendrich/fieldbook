@@ -16,17 +16,28 @@ os.environ["DATABASE_URL"] = f"sqlite:///{_TMP_DIR}/app-test.db"
 @pytest.fixture(scope="session")
 def app():
     """The Flask app, wired to the session-scoped test DB."""
+    from database import database_controller
+    from database.models.base import Base
     from webserver import app as flask_app
 
+    Base.metadata.create_all(database_controller.engine)
     flask_app.config["TESTING"] = True
+    flask_app.config["WTF_CSRF_ENABLED"] = False
     return flask_app
 
 
 @pytest.fixture()
 def client(app):
-    """A test client."""
+    """A test client with tables reset before each test."""
+    from database import database_controller
+    from database.models.base import Base
+
+    database_controller.session.close()
+    Base.metadata.drop_all(database_controller.engine)
+    Base.metadata.create_all(database_controller.engine)
     with app.test_client() as test_client:
         yield test_client
+    database_controller.session.close()
 
 
 @pytest.fixture()

@@ -1,4 +1,6 @@
 from flask import Flask
+from flask_login import LoginManager
+from flask_wtf import CSRFProtect
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import config
@@ -20,5 +22,13 @@ def add_no_store_headers(response):
     return response
 
 
-# Register routes after `app` exists (avoids circular imports).
-from . import base  # noqa: E402, F401
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = "login"
+login_manager.login_message = "Bitte melde dich an."
+login_manager.login_message_category = "warning"
+
+csrf = CSRFProtect(app)
+
+# Register routes and CLI commands after `app` exists (avoids circular imports).
+from . import admin, auth, base, cli  # noqa: E402, F401

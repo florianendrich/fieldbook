@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<div style="max-width: 600px; margin: 2rem auto; background: #fff; padding: 2rem; border-radius: 8px;">
+  <h1 style="margin-top: 0;">Adminbereich</h1>
+  <p>Angemeldet. Die Verwaltungsfunktionen (Ressourcen, Buchungsarten, Bucher, Buchungen) folgen
+     in den nächsten Schritten.</p>
+  <form method="post" action="{{ url_for('logout') }}">
+    <button type="submit"
+            style="padding:.5rem 1rem; background:#eee; border:1px solid #ccc; border-radius:4px; cursor:pointer;">
+      Abmelden
+    </button>
+  </form>
+</div>
+{% endblock %}
