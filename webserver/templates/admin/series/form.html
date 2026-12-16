@@ -9,17 +9,17 @@
     {{ render_field(form.resource_id) }}
     {{ render_field(form.type_id) }}
     {{ render_field(form.weekday) }}
-    <div style="display:flex; gap:1rem;">
-      <div style="flex:1;">{{ render_field(form.start_date, type="date") }}</div>
-      <div style="flex:1;">{{ render_field(form.end_date, type="date") }}</div>
+    <div class="field-row">
+      {{ render_field(form.start_date, type="date") }}
+      {{ render_field(form.end_date, type="date") }}
     </div>
-    <div style="display:flex; gap:1rem;">
-      <div style="flex:1;">{{ render_field(form.start_time, type="time") }}</div>
-      <div style="flex:1;">{{ render_field(form.end_time, type="time") }}</div>
+    <div class="field-row">
+      {{ render_field(form.start_time, type="time") }}
+      {{ render_field(form.end_time, type="time") }}
     </div>
     {{ render_field(form.interval) }}
     {{ render_field(form.areas) }}
-    <div style="margin-bottom:1rem;">
+    <div class="field">
       <button type="button" class="btn btn-sm" onclick="setAreas([1,2,4,8])">Ganzes Feld</button>
       <button type="button" class="btn btn-sm" onclick="setAreas([1,2])">Hälfte 1</button>
       <button type="button" class="btn btn-sm" onclick="setAreas([4,8])">Hälfte 2</button>
@@ -34,14 +34,14 @@
     {{ render_field(form.skip_holidays) }}
 
     {% if preview %}
-      <div style="background:#fafafa; border:1px solid #eee; border-radius:4px; padding:1rem; margin-bottom:1rem;">
-        <h2 style="margin-top:0;">Vorschau ({{ preview | length }} Termine)</h2>
-        <ul style="margin:0; padding-left:1.25rem;">
+      <div class="preview-box">
+        <h3>Vorschau ({{ preview | length }} Termine)</h3>
+        <ul>
           {% for p in preview %}
             <li>
               {{ p.date.isoformat() }} ({{ p.date.strftime('%A') }})
-              {% if p.skip_holiday %}<span style="color:#a00;">– Feiertag, wird übersprungen</span>{% endif %}
-              {% if p.conflicts %}<span style="color:#a00;">– Konflikt ({{ p.conflicts | length }}), wird übersprungen</span>{% endif %}
+              {% if p.skip_holiday %}<span class="badge badge-danger">Feiertag, wird übersprungen</span>{% endif %}
+              {% if p.conflicts %}<span class="badge badge-warning">Konflikt ({{ p.conflicts | length }}), wird übersprungen</span>{% endif %}
             </li>
           {% endfor %}
         </ul>
@@ -49,8 +49,10 @@
       {{ render_field(form.confirm) }}
     {% endif %}
 
-    <button type="submit" class="btn btn-primary">{% if preview %}Bestätigen{% else %}Vorschau{% endif %}</button>
-    <a href="{{ url_for('admin_series') }}" class="btn">Abbrechen</a>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{% if preview %}Bestätigen{% else %}Vorschau{% endif %}</button>
+      <a href="{{ url_for('admin_series') }}" class="btn">Abbrechen</a>
+    </div>
   </form>
 </div>
 <script>

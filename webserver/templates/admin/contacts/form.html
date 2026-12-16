@@ -10,8 +10,10 @@
     {{ render_field(form.phone) }}
     {{ render_field(form.email) }}
     {{ render_field(form.notes) }}
-    <button type="submit" class="btn btn-primary">Speichern</button>
-    <a href="{{ url_for('admin_contacts') }}" class="btn">Abbrechen</a>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Speichern</button>
+      <a href="{{ url_for('admin_contacts') }}" class="btn">Abbrechen</a>
+    </div>
   </form>
 </div>
 {% endblock %}

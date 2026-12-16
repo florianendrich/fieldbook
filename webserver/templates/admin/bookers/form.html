@@ -12,8 +12,10 @@
     {{ render_field(form.notes) }}
     {{ render_field(form.contacts) }}
     {{ render_field(form.active) }}
-    <button type="submit" class="btn btn-primary">Speichern</button>
-    <a href="{{ url_for('admin_bookers') }}" class="btn">Abbrechen</a>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Speichern</button>
+      <a href="{{ url_for('admin_bookers') }}" class="btn">Abbrechen</a>
+    </div>
   </form>
   <p class="muted">Kontakte können unter <a href="{{ url_for('admin_contacts') }}">Kontakte</a>
      angelegt und hier einem Bucher zugeordnet werden.</p>

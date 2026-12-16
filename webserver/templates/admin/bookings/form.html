@@ -9,12 +9,12 @@
     {{ render_field(form.resource_id) }}
     {{ render_field(form.type_id) }}
     {{ render_field(form.date, type="date") }}
-    <div style="display:flex; gap:1rem;">
-      <div style="flex:1;">{{ render_field(form.start_time, type="time") }}</div>
-      <div style="flex:1;">{{ render_field(form.end_time, type="time") }}</div>
+    <div class="field-row">
+      {{ render_field(form.start_time, type="time") }}
+      {{ render_field(form.end_time, type="time") }}
     </div>
     {{ render_field(form.areas) }}
-    <div style="margin-bottom:1rem;">
+    <div class="field">
       <button type="button" class="btn btn-sm" onclick="setAreas([1,2,4,8])">Ganzes Feld</button>
       <button type="button" class="btn btn-sm" onclick="setAreas([1,2])">Hälfte 1</button>
       <button type="button" class="btn btn-sm" onclick="setAreas([4,8])">Hälfte 2</button>
@@ -26,8 +26,10 @@
     {{ render_field(form.internal_note) }}
     {{ render_field(form.public_note) }}
     {{ render_field(form.show_public) }}
-    <button type="submit" class="btn btn-primary">Speichern</button>
-    <a href="{{ url_for('admin_bookings') }}" class="btn">Abbrechen</a>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Speichern</button>
+      <a href="{{ url_for('admin_bookings') }}" class="btn">Abbrechen</a>
+    </div>
   </form>
 </div>
 <script>

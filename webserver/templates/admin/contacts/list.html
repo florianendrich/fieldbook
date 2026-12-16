@@ -2,29 +2,31 @@
 {% block title %}Kontakte{% endblock %}
 {% block admin_content %}
 <div class="card">
-  <div style="display:flex; justify-content:space-between; align-items:center;">
+  <div class="card-head">
     <h1>Kontakte</h1>
     <a href="{{ url_for('admin_contact_new') }}" class="btn btn-primary">Neuer Kontakt</a>
   </div>
   {% if contacts %}
-  <table>
-    <thead><tr><th>Name</th><th>Telefon</th><th>E-Mail</th><th></th></tr></thead>
-    <tbody>
-      {% for c in contacts %}
-      <tr>
-        <td>{{ c.name }}</td>
-        <td>{{ c.phone or '–' }}</td>
-        <td>{{ c.email or '–' }}</td>
-        <td style="text-align:right; white-space:nowrap;">
-          <a href="{{ url_for('admin_contact_edit', contact_id=c.id) }}" class="btn btn-sm">Bearbeiten</a>
-          <form method="post" action="{{ url_for('admin_contact_delete', contact_id=c.id) }}" style="display:inline;" onsubmit="return confirm('Wirklich löschen?');">
-            <button type="submit" class="btn btn-sm btn-danger">Löschen</button>
-          </form>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Telefon</th><th>E-Mail</th><th class="actions"></th></tr></thead>
+      <tbody>
+        {% for c in contacts %}
+        <tr>
+          <td>{{ c.name }}</td>
+          <td>{{ c.phone or '–' }}</td>
+          <td>{{ c.email or '–' }}</td>
+          <td class="actions">
+            <a href="{{ url_for('admin_contact_edit', contact_id=c.id) }}" class="btn btn-sm">Bearbeiten</a>
+            <form method="post" action="{{ url_for('admin_contact_delete', contact_id=c.id) }}" onsubmit="return confirm('Wirklich löschen?');">
+              <button type="submit" class="btn btn-sm btn-danger">Löschen</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
   {% else %}
   <p class="muted">Noch keine Kontakte angelegt.</p>
   {% endif %}

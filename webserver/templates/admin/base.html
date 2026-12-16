@@ -1,19 +1,24 @@
 {% extends "base.html" %}
-{% block content %}
-<nav class="nav">
-  <a href="{{ url_for('admin_index') }}"><strong>Admin</strong></a>
-  <a href="{{ url_for('admin_bookings') }}">Buchungen</a>
-  <a href="{{ url_for('admin_series') }}">Serien</a>
-  <a href="{{ url_for('admin_resources') }}">Ressourcen</a>
-  <a href="{{ url_for('admin_types') }}">Buchungsarten</a>
-  <a href="{{ url_for('admin_bookers') }}">Bucher</a>
-  <a href="{{ url_for('admin_contacts') }}">Kontakte</a>
-  <a href="{{ url_for('admin_settings') }}">Einstellungen</a>
-  <span style="flex:1"></span>
-  <form method="post" action="{{ url_for('logout') }}" style="margin:0;">
-    <button type="submit" class="btn" style="background:none;border:none;color:#e5e5e5;">Abmelden</button>
-  </form>
+{% block nav %}
+<nav class="admin-nav">
+  <div class="container admin-nav-inner">
+    <span class="nav-label">Admin</span>
+    <a href="{{ url_for('admin_bookings') }}" class="{{ 'is-active' if (request.endpoint or '').startswith('admin_booking') else '' }}">Buchungen</a>
+    <a href="{{ url_for('admin_series') }}" class="{{ 'is-active' if (request.endpoint or '').startswith('admin_series') else '' }}">Serien</a>
+    <a href="{{ url_for('admin_resources') }}" class="{{ 'is-active' if (request.endpoint or '').startswith('admin_resource') else '' }}">Ressourcen</a>
+    <a href="{{ url_for('admin_types') }}" class="{{ 'is-active' if (request.endpoint or '').startswith('admin_type') else '' }}">Buchungsarten</a>
+    <a href="{{ url_for('admin_bookers') }}" class="{{ 'is-active' if (request.endpoint or '').startswith('admin_booker') else '' }}">Bucher</a>
+    <a href="{{ url_for('admin_contacts') }}" class="{{ 'is-active' if (request.endpoint or '').startswith('admin_contact') else '' }}">Kontakte</a>
+    <a href="{{ url_for('admin_settings') }}" class="{{ 'is-active' if (request.endpoint or '').startswith('admin_settings') else '' }}">Einstellungen</a>
+    <span class="spacer"></span>
+    <form method="post" action="{{ url_for('logout') }}">
+      <button type="submit" class="nav-logout">Abmelden</button>
+    </form>
+  </div>
 </nav>
+{% endblock %}
+
+{% block content %}
 <div class="container">
   {% block admin_content %}{% endblock %}
 </div>

@@ -1,19 +1,21 @@
 {% extends "base.html" %}
 {% block title %}{{ b.title or b.type_name or _('Buchung') }}{% endblock %}
 {% block content %}
-<div class="container" style="max-width:600px;">
+<div class="container-narrow">
   <div class="card">
     <h1>{{ b.title or b.type_name or _('Buchung') }}</h1>
-    <table>
-      <tr><th>{{ _('Datum') }}</th><td>{{ b.date | format_date }}</td></tr>
-      <tr><th>{{ _('Zeit') }}</th><td>{{ b.start_time.strftime('%H:%M') }}–{{ b.end_time.strftime('%H:%M') }}</td></tr>
-      <tr><th>{{ _('Ressource') }}</th><td>{{ b.resource_name }}</td></tr>
-      <tr><th>{{ _('Bereich') }}</th><td>{{ b.areas_mask | area_label }}</td></tr>
-      <tr><th>{{ _('Art') }}</th><td>{{ b.type_name }}</td></tr>
-      {% if b.booker_name %}<tr><th>{{ _('Bucher') }}</th><td>{{ b.booker_name }}</td></tr>{% endif %}
-      {% if b.public_note %}<tr><th>{{ _('Hinweis') }}</th><td>{{ b.public_note }}</td></tr>{% endif %}
-    </table>
-    <p><a href="{{ url_for('day', date_str=b.date.isoformat()) }}" class="btn">{{ _('Zurück') }}</a></p>
+    <div class="table-wrap">
+      <table class="detail-table">
+        <tr><th>{{ _('Datum') }}</th><td>{{ b.date | format_date }}</td></tr>
+        <tr><th>{{ _('Zeit') }}</th><td>{{ b.start_time.strftime('%H:%M') }}–{{ b.end_time.strftime('%H:%M') }}</td></tr>
+        <tr><th>{{ _('Ressource') }}</th><td>{{ b.resource_name }}</td></tr>
+        <tr><th>{{ _('Bereich') }}</th><td>{{ b.areas_mask | area_label }}</td></tr>
+        <tr><th>{{ _('Art') }}</th><td>{{ b.type_name }}</td></tr>
+        {% if b.booker_name %}<tr><th>{{ _('Bucher') }}</th><td>{{ b.booker_name }}</td></tr>{% endif %}
+        {% if b.public_note %}<tr><th>{{ _('Hinweis') }}</th><td>{{ b.public_note }}</td></tr>{% endif %}
+      </table>
+    </div>
+    <div class="form-actions"><a href="{{ url_for('day', date_str=b.date.isoformat()) }}" class="btn">{{ _('Zurück') }}</a></div>
   </div>
 </div>
 {% endblock %}

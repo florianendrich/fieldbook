@@ -11,8 +11,10 @@
     {{ render_field(form.size) }}
     {{ render_field(form.sort_order) }}
     {{ render_field(form.active) }}
-    <button type="submit" class="btn btn-primary">Speichern</button>
-    <a href="{{ url_for('admin_resources') }}" class="btn">Abbrechen</a>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Speichern</button>
+      <a href="{{ url_for('admin_resources') }}" class="btn">Abbrechen</a>
+    </div>
   </form>
 </div>
 {% endblock %}

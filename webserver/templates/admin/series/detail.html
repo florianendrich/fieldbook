@@ -2,7 +2,7 @@
 {% block title %}Serie{% endblock %}
 {% block admin_content %}
 <div class="card">
-  <div style="display:flex; justify-content:space-between; align-items:center;">
+  <div class="card-head">
     <h1>{{ series.weekday | weekday_name }} {{ series.start_time.strftime('%H:%M') }}–{{ series.end_time.strftime('%H:%M') }}</h1>
     <a href="{{ url_for('admin_series') }}" class="btn">Zurück</a>
   </div>
@@ -11,32 +11,34 @@
     {{ series.start_date.isoformat() }} – {{ series.end_date.isoformat() }} ·
     {{ series.interval | interval_label }}{% if series.title %} · {{ series.title }}{% endif %}
   </p>
-  <table>
-    <thead><tr><th>Datum</th><th>Status</th><th></th></tr></thead>
-    <tbody>
-      {% for o in occurrences %}
-      <tr>
-        <td>{{ o.date.isoformat() }} ({{ o.date.strftime('%a') }})</td>
-        <td>
-          {% if o.recurrence_status == 'cancelled' %}<span style="color:#a00;">ausgelassen</span>
-          {% elif o.recurrence_status == 'edited' %}<span style="color:#b60;">bearbeitet</span>
-          {% else %}aktiv{% endif %}
-        </td>
-        <td style="text-align:right; white-space:nowrap;">
-          <a href="{{ url_for('admin_booking_edit', booking_id=o.id) }}" class="btn btn-sm">Bearbeiten</a>
-          {% if o.recurrence_status == 'cancelled' %}
-          <form method="post" action="{{ url_for('admin_booking_reactivate', booking_id=o.id) }}" style="display:inline;">
-            <button type="submit" class="btn btn-sm">Wieder aktivieren</button>
-          </form>
-          {% else %}
-          <form method="post" action="{{ url_for('admin_booking_cancel', booking_id=o.id) }}" style="display:inline;" onsubmit="return confirm('Auslassen?');">
-            <button type="submit" class="btn btn-sm">Auslassen</button>
-          </form>
-          {% endif %}
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Datum</th><th>Status</th><th class="actions"></th></tr></thead>
+      <tbody>
+        {% for o in occurrences %}
+        <tr>
+          <td>{{ o.date.isoformat() }} ({{ o.date.strftime('%a') }})</td>
+          <td>
+            {% if o.recurrence_status == 'cancelled' %}<span class="badge badge-danger">ausgelassen</span>
+            {% elif o.recurrence_status == 'edited' %}<span class="badge badge-warning">bearbeitet</span>
+            {% else %}<span class="badge">aktiv</span>{% endif %}
+          </td>
+          <td class="actions">
+            <a href="{{ url_for('admin_booking_edit', booking_id=o.id) }}" class="btn btn-sm">Bearbeiten</a>
+            {% if o.recurrence_status == 'cancelled' %}
+            <form method="post" action="{{ url_for('admin_booking_reactivate', booking_id=o.id) }}">
+              <button type="submit" class="btn btn-sm">Wieder aktivieren</button>
+            </form>
+            {% else %}
+            <form method="post" action="{{ url_for('admin_booking_cancel', booking_id=o.id) }}" onsubmit="return confirm('Auslassen?');">
+              <button type="submit" class="btn btn-sm">Auslassen</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}

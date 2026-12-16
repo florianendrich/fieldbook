@@ -40,6 +40,16 @@ def get_locale():
 
 babel.init_app(app, locale_selector=get_locale)
 
+
+@app.context_processor
+def inject_settings():
+    """Expose app settings (club name, brand colors) and current locale
+    to every template."""
+    from controller import settings_controller
+
+    return {"settings": settings_controller.get(), "current_lang": get_locale()}
+
+
 # Register routes and CLI commands after `app` exists (avoids circular imports).
 from . import (  # noqa: E402, F401
     admin,

@@ -1,32 +1,33 @@
 {% extends "base.html" %}
 {% block title %}{{ _('Woche') }} {{ monday.isoformat() }}{% endblock %}
 {% block content %}
-<div class="container" style="max-width: 1200px;">
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+<div class="container">
+  <div class="page-head">
     <a class="btn" href="{{ url_for('week', date_str=prev_week.isoformat()) }}">{{ _('← Vorwoche') }}</a>
-    <div style="text-align:center;">
-      <h1 style="margin:0;">{{ _('Woche') }} {{ monday.strftime('%d.%m.') }}–{{ days[6].strftime('%d.%m.%Y') }}</h1>
-      <div style="margin-top:.25rem;">
-        <a href="{{ url_for('day', date_str=monday.isoformat()) }}">{{ _('Tag') }}</a> ·
-        <a href="{{ url_for('week', date_str=monday.isoformat()) }}">{{ _('Woche') }}</a> ·
+    <div class="page-head-center">
+      <h1>{{ _('Woche') }} {{ monday.strftime('%d.%m.') }}–{{ days[6].strftime('%d.%m.%Y') }}</h1>
+      <nav class="view-tabs">
+        <a href="{{ url_for('day', date_str=monday.isoformat()) }}">{{ _('Tag') }}</a>
+        <a href="{{ url_for('week', date_str=monday.isoformat()) }}" class="is-active">{{ _('Woche') }}</a>
         <a href="{{ url_for('month', date_str=monday.strftime('%Y-%m')) }}">{{ _('Monat') }}</a>
-      </div>
+      </nav>
     </div>
     <a class="btn" href="{{ url_for('week', date_str=next_week.isoformat()) }}">{{ _('Nächste Woche →') }}</a>
   </div>
 
   {% include "_public_filter.html" %}
 
-  <div style="display:grid; grid-template-columns: repeat(7, 1fr); gap:.5rem;">
+  <div class="week-grid">
     {% for d in days %}
-    <div class="card" style="padding:.5rem; min-height:120px;">
-      <div style="text-align:center; margin-bottom:.25rem;">
-        <strong>{{ d | format_date('EEEE') }}</strong><br>
+    <div class="week-day{% if today is defined and d == today %} today{% endif %}">
+      <div class="week-day-head">
+        <strong>{{ d | format_date('EEEE') }}</strong>
         <span class="muted">{{ d.strftime('%d.%m.') }}</span>
       </div>
       {% for b in by_day[d] %}
         <a href="{{ url_for('booking_detail', booking_id=b.id) }}"
-           style="display:block; background:{{ b.type_color or '#15803d' }}; color:#fff; font-size:.7rem; padding:2px 4px; border-radius:2px; margin-bottom:2px; text-decoration:none; overflow:hidden; white-space:nowrap;">
+           class="booking-pill"
+           style="background: {{ b.type_color or '#15803d' }};">
           {{ b.start_time.strftime('%H:%M') }} {{ b.type_name }}
         </a>
       {% endfor %}
