@@ -110,10 +110,11 @@ def week(date_str):
     return render_template(
         "week.html",
         monday=monday,
+        day=the_day,
         days=days,
         by_day=by_day,
-        prev_week=monday - timedelta(days=7),
-        next_week=monday + timedelta(days=7),
+        prev_week=the_day - timedelta(days=7),
+        next_week=the_day + timedelta(days=7),
         today=clock.today(),
         bookers=bookers,
         types=types,

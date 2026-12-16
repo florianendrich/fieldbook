@@ -79,6 +79,14 @@ def test_date_jump_present_on_all_calendar_views(client):
     assert needle in client.get(f"/month/{D.strftime('%Y-%m')}").get_data(as_text=True)
 
 
+def test_week_view_keeps_requested_day_in_picker(client):
+    # 2026-11-01 is a Sunday; its Monday-start week begins 2026-10-26.
+    html = client.get("/week/2026-11-01").get_data(as_text=True)
+    assert 'value="2026-11-01"' in html
+    assert "26.10." in html
+    assert "01.11.2026" in html
+
+
 def test_public_day_hides_contact_details(client):
     session = database_controller.session
     resource = Resource(name="Platz 1")

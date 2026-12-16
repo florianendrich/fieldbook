@@ -7,7 +7,7 @@
     <div class="page-head-center">
       <h1>{{ _('Woche') }} {{ monday.strftime('%d.%m.') }}–{{ days[6].strftime('%d.%m.%Y') }}</h1>
       <div class="date-jump">
-        <input type="date" class="input js-date-jump" value="{{ monday.isoformat() }}"
+        <input type="date" class="input js-date-jump" value="{{ day.isoformat() }}"
                data-url-pattern="{{ url_for('week', date_str='__DATE__') }}"
                aria-label="{{ _('Datum wählen') }}">
       </div>
