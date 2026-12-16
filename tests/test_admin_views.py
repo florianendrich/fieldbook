@@ -45,3 +45,23 @@ def test_settings_save(client):
     )
     assert resp.status_code == 302
     assert "FV Test" in client.get("/admin/settings").get_data(as_text=True)
+
+
+def test_admin_nav_shown_on_public_day_when_authenticated(client):
+    _login(client)
+    html = client.get("/day/2026-12-14").get_data(as_text=True)
+    assert "/admin/bookings" in html
+    assert "Abmelden" in html
+    assert 'name="csrf_token"' in html
+
+
+def test_admin_nav_hidden_on_public_day_when_anonymous(client):
+    html = client.get("/day/2026-12-14").get_data(as_text=True)
+    assert "/admin/bookings" not in html
+    assert "Abmelden" not in html
+
+
+def test_admin_nav_kept_on_week_and_month_when_authenticated(client):
+    _login(client)
+    assert "/admin/bookings" in client.get("/week/2026-12-14").get_data(as_text=True)
+    assert "/admin/bookings" in client.get("/month/2026-12").get_data(as_text=True)

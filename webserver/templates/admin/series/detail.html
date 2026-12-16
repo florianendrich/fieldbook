@@ -27,10 +27,12 @@
             <a href="{{ url_for('admin_booking_edit', booking_id=o.id) }}" class="btn btn-sm">Bearbeiten</a>
             {% if o.recurrence_status == 'cancelled' %}
             <form method="post" action="{{ url_for('admin_booking_reactivate', booking_id=o.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="btn btn-sm">Wieder aktivieren</button>
             </form>
             {% else %}
             <form method="post" action="{{ url_for('admin_booking_cancel', booking_id=o.id) }}" onsubmit="return confirm('Auslassen?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="btn btn-sm">Auslassen</button>
             </form>
             {% endif %}

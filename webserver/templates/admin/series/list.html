@@ -21,6 +21,7 @@
           <td class="actions">
             <a href="{{ url_for('admin_series_detail', series_id=s.id) }}" class="btn btn-sm">Details</a>
             <form method="post" action="{{ url_for('admin_series_delete', series_id=s.id) }}" onsubmit="return confirm('Serie und alle Buchungen löschen?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="btn btn-sm btn-danger">Löschen</button>
             </form>
           </td>

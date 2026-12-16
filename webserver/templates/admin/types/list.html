@@ -22,6 +22,7 @@
           <td class="actions">
             <a href="{{ url_for('admin_type_edit', type_id=t.id) }}" class="btn btn-sm">Bearbeiten</a>
             <form method="post" action="{{ url_for('admin_type_delete', type_id=t.id) }}" onsubmit="return confirm('Wirklich löschen?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="btn btn-sm btn-danger">Löschen</button>
             </form>
           </td>

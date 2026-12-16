@@ -29,10 +29,12 @@
             <a href="{{ url_for('admin_booking_edit', booking_id=b.id) }}" class="btn btn-sm">Bearbeiten</a>
             {% if b.series_id %}
             <form method="post" action="{{ url_for('admin_booking_cancel', booking_id=b.id) }}" onsubmit="return confirm('Auslassen?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="btn btn-sm">Auslassen</button>
             </form>
             {% endif %}
             <form method="post" action="{{ url_for('admin_booking_delete', booking_id=b.id) }}" onsubmit="return confirm('Wirklich löschen?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="btn btn-sm btn-danger">Löschen</button>
             </form>
           </td>

@@ -27,7 +27,11 @@
     </div>
   </header>
 
-  {% block nav %}{% endblock %}
+  {% block nav %}
+    {% if current_user.is_authenticated %}
+      {% include "_admin_nav.html" %}
+    {% endif %}
+  {% endblock %}
 
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
