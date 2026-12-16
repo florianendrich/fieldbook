@@ -14,7 +14,8 @@ halls, …) are add/remove entities, so the tool can host any club, not just one
 - Alembic migrations, Flask-Login + Werkzeug hashing, Flask-WTF (CSRF)
 - Layered: `webserver/` (view) → `controller/` → `service/` → `database/models/`
   (strict one-way deps, `session` injected into services, `ServiceError` hierarchy)
-- Server-rendered Bootstrap 5 (self-hosted, no CDN, no jQuery), German UI, flash-toasts,
+- Server-rendered HTML with a self-contained CSS design system (`webserver/static/css/app.css` —
+  no framework, no CDN, no build step, no JS dependency), German UI, flash-toasts,
   `docs/` numbered markdown
 - pytest (throwaway SQLite), Ruff (line-length 100), `pyproject.toml` for both
 - systemd + gunicorn as dedicated user (not root), `.env` per env, rsync deploy

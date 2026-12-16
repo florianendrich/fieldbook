@@ -18,7 +18,13 @@
 - CSV/Excel download = **backlog, not step 1**.
 
 ## 4. Frontend
-- **Self-hosted Bootstrap 5**, no CDN, no jQuery. Clean reusable theme (not club-site-specific).
+- **Self-contained hand-written CSS** (`webserver/static/css/app.css`) — no framework, no CDN,
+  no build step, no JS dependency. A small design system (CSS variables, sticky header, cards,
+  buttons, tables, forms, day/week/month calendar views) with responsive breakpoints.
+- Brand colors (`color_primary` / `color_secondary`) are injected as CSS variables from settings
+  and drive the whole theme (header, buttons, focus rings); change them in Admin → Einstellungen.
+- Supersedes the earlier "self-hosted Bootstrap 5" note — plain CSS was chosen to keep the
+  rsync-only deploy (no asset pipeline).
 
 ## 5. Recurring
 - **Single weekday per series**; Di+Do = two series.
