@@ -87,6 +87,22 @@ def test_week_view_keeps_requested_day_in_picker(client):
     assert "01.11.2026" in html
 
 
+def test_month_view_preserves_anchor_day(client):
+    html = client.get("/month/2026-11-15").get_data(as_text=True)
+    assert 'value="2026-11-15"' in html
+    assert 'href="/week/2026-11-15"' in html
+
+
+def test_month_view_accepts_plain_month(client):
+    html = client.get("/month/2026-11").get_data(as_text=True)
+    assert 'value="2026-11-01"' in html
+
+
+def test_month_navigation_clamps_day(client):
+    assert 'href="/month/2026-02-28"' in client.get("/month/2026-01-31").get_data(as_text=True)
+    assert 'href="/month/2026-02-28"' in client.get("/month/2026-03-31").get_data(as_text=True)
+
+
 def test_public_day_hides_contact_details(client):
     session = database_controller.session
     resource = Resource(name="Platz 1")

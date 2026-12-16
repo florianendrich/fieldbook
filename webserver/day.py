@@ -1,3 +1,4 @@
+import calendar
 from datetime import date, time, timedelta
 
 from flask import abort, redirect, render_template, request, url_for
@@ -128,20 +129,35 @@ def _month_weeks(first):
     return [[start + timedelta(days=7 * w + d) for d in range(7)] for w in range(6)]
 
 
-def _add_months(first, delta):
-    month = first.month - 1 + delta
-    year = first.year + month // 12
+def _add_months_clamped(anchor, delta):
+    month = anchor.month - 1 + delta
+    year = anchor.year + month // 12
     month = month % 12 + 1
-    return date(year, month, 1)
+    last_day = calendar.monthrange(year, month)[1]
+    return date(year, month, min(anchor.day, last_day))
+
+
+def _parse_month_anchor(value):
+    """Parse 'YYYY-MM' or 'YYYY-MM-DD' into an anchor date within that month."""
+    parts = (value or "").split("-")
+    try:
+        nums = [int(p) for p in parts]
+        if len(nums) == 2:
+            year, month_num, day = nums[0], nums[1], 1
+        elif len(nums) == 3:
+            year, month_num, day = nums
+        else:
+            return clock.today().replace(day=1)
+        last_day = calendar.monthrange(year, month_num)[1]
+        return date(year, month_num, min(max(day, 1), last_day))
+    except (ValueError, TypeError):
+        return clock.today().replace(day=1)
 
 
 @app.route("/month/<date_str>")
 def month(date_str):
-    try:
-        year, month_num = (int(x) for x in date_str.split("-"))
-        first = date(year, month_num, 1)
-    except (ValueError, AttributeError):
-        first = clock.today().replace(day=1)
+    anchor = _parse_month_anchor(date_str)
+    first = anchor.replace(day=1)
 
     settings = settings_controller.get()
     bookers, types, booker_id, type_id = _filter_context()
@@ -161,10 +177,11 @@ def month(date_str):
     return render_template(
         "month.html",
         first=first,
+        day=anchor,
         weeks=weeks,
         by_day=by_day,
-        prev_month=_add_months(first, -1),
-        next_month=_add_months(first, 1),
+        prev_month=_add_months_clamped(anchor, -1),
+        next_month=_add_months_clamped(anchor, 1),
         today=clock.today(),
         bookers=bookers,
         types=types,

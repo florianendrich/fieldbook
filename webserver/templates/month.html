@@ -3,21 +3,21 @@
 {% block content %}
 <div class="container">
   <div class="page-head">
-    <a class="btn" href="{{ url_for('month', date_str=prev_month.strftime('%Y-%m')) }}">{{ _('← Vormonat') }}</a>
+    <a class="btn" href="{{ url_for('month', date_str=prev_month.isoformat()) }}">{{ _('← Vormonat') }}</a>
     <div class="page-head-center">
       <h1>{{ first | format_date('MMMM yyyy') }}</h1>
       <div class="date-jump">
-        <input type="date" class="input js-date-jump" value="{{ first.isoformat() }}" data-slice="7"
+        <input type="date" class="input js-date-jump" value="{{ day.isoformat() }}"
                data-url-pattern="{{ url_for('month', date_str='__DATE__') }}"
                aria-label="{{ _('Monat wählen') }}">
       </div>
       <nav class="view-tabs">
-        <a href="{{ url_for('day', date_str=first.isoformat()) }}">{{ _('Tag') }}</a>
-        <a href="{{ url_for('week', date_str=first.isoformat()) }}">{{ _('Woche') }}</a>
-        <a href="{{ url_for('month', date_str=first.strftime('%Y-%m')) }}" class="is-active">{{ _('Monat') }}</a>
+        <a href="{{ url_for('day', date_str=day.isoformat()) }}">{{ _('Tag') }}</a>
+        <a href="{{ url_for('week', date_str=day.isoformat()) }}">{{ _('Woche') }}</a>
+        <a href="{{ url_for('month', date_str=day.isoformat()) }}" class="is-active">{{ _('Monat') }}</a>
       </nav>
     </div>
-    <a class="btn" href="{{ url_for('month', date_str=next_month.strftime('%Y-%m')) }}">{{ _('Nächster Monat →') }}</a>
+    <a class="btn" href="{{ url_for('month', date_str=next_month.isoformat()) }}">{{ _('Nächster Monat →') }}</a>
   </div>
 
   {% include "_public_filter.html" %}

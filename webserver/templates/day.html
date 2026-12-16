@@ -14,7 +14,7 @@
       <nav class="view-tabs">
         <a href="{{ url_for('day', date_str=day.isoformat()) }}" class="is-active">{{ _('Tag') }}</a>
         <a href="{{ url_for('week', date_str=day.isoformat()) }}">{{ _('Woche') }}</a>
-        <a href="{{ url_for('month', date_str=day.strftime('%Y-%m')) }}">{{ _('Monat') }}</a>
+        <a href="{{ url_for('month', date_str=day.isoformat()) }}">{{ _('Monat') }}</a>
         <a href="{{ url_for('print_public', date_str=day.isoformat()) }}">Drucken</a>
       </nav>
     </div>
