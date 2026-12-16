@@ -6,6 +6,11 @@
     <a class="btn" href="{{ url_for('day', date_str=prev_day.isoformat()) }}">{{ _('← Vortag') }}</a>
     <div class="page-head-center">
       <h1>{{ day | format_date }}</h1>
+      <div class="date-jump">
+        <input type="date" class="input js-date-jump" value="{{ day.isoformat() }}"
+               data-url-pattern="{{ url_for('day', date_str='__DATE__') }}"
+               aria-label="{{ _('Datum wählen') }}">
+      </div>
       <nav class="view-tabs">
         <a href="{{ url_for('day', date_str=day.isoformat()) }}" class="is-active">{{ _('Tag') }}</a>
         <a href="{{ url_for('week', date_str=day.isoformat()) }}">{{ _('Woche') }}</a>

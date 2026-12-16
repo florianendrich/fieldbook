@@ -6,6 +6,11 @@
     <a class="btn" href="{{ url_for('month', date_str=prev_month.strftime('%Y-%m')) }}">{{ _('← Vormonat') }}</a>
     <div class="page-head-center">
       <h1>{{ first | format_date('MMMM yyyy') }}</h1>
+      <div class="date-jump">
+        <input type="date" class="input js-date-jump" value="{{ first.isoformat() }}" data-slice="7"
+               data-url-pattern="{{ url_for('month', date_str='__DATE__') }}"
+               aria-label="{{ _('Monat wählen') }}">
+      </div>
       <nav class="view-tabs">
         <a href="{{ url_for('day', date_str=first.isoformat()) }}">{{ _('Tag') }}</a>
         <a href="{{ url_for('week', date_str=first.isoformat()) }}">{{ _('Woche') }}</a>

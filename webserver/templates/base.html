@@ -46,5 +46,16 @@
   <main class="main">
     {% block content %}{% endblock %}
   </main>
+
+  <script>
+    document.querySelectorAll(".js-date-jump").forEach(function (input) {
+      input.addEventListener("change", function () {
+        if (!this.value) return;
+        var value = this.value;
+        if (this.dataset.slice) value = value.slice(0, parseInt(this.dataset.slice, 10));
+        window.location.href = this.dataset.urlPattern.replace("__DATE__", value);
+      });
+    });
+  </script>
 </body>
 </html>

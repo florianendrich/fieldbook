@@ -709,6 +709,14 @@ select.input[multiple] {
   box-shadow: var(--shadow-xs);
 }
 
+.date-jump {
+  margin-top: 0.4rem;
+}
+
+.date-jump .input {
+  width: auto;
+}
+
 .filter-bar {
   display: flex;
   gap: 0.5rem;

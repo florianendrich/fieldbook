@@ -6,6 +6,11 @@
     <a class="btn" href="{{ url_for('week', date_str=prev_week.isoformat()) }}">{{ _('← Vorwoche') }}</a>
     <div class="page-head-center">
       <h1>{{ _('Woche') }} {{ monday.strftime('%d.%m.') }}–{{ days[6].strftime('%d.%m.%Y') }}</h1>
+      <div class="date-jump">
+        <input type="date" class="input js-date-jump" value="{{ monday.isoformat() }}"
+               data-url-pattern="{{ url_for('week', date_str='__DATE__') }}"
+               aria-label="{{ _('Datum wählen') }}">
+      </div>
       <nav class="view-tabs">
         <a href="{{ url_for('day', date_str=monday.isoformat()) }}">{{ _('Tag') }}</a>
         <a href="{{ url_for('week', date_str=monday.isoformat()) }}" class="is-active">{{ _('Woche') }}</a>
