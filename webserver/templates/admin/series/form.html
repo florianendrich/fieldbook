@@ -19,10 +19,12 @@
     </div>
     {{ render_field(form.interval) }}
     {% include "_area_picker.html" %}
-    {{ render_field(form.title) }}
     {{ render_field(form.booker_id) }}
-    {{ render_field(form.contact_id) }}
-    {{ render_field(form.size) }}
+    <div data-booker-dependent="booker_id">
+      {{ render_field(form.title) }}
+      {% include "_contact_multiselect.html" %}
+      {{ render_field(form.size) }}
+    </div>
     {{ render_field(form.internal_note) }}
     {{ render_field(form.public_note) }}
     {{ render_field(form.show_public) }}
@@ -51,4 +53,5 @@
     </div>
   </form>
 </div>
+<script src="{{ url_for('static', filename='js/multiselect.js') }}"></script>
 {% endblock %}

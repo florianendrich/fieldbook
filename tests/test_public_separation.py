@@ -129,7 +129,7 @@ def test_public_day_hides_contact_details(client):
         type_id=btype.id,
         show_public=True,
         booker_id=booker.id,
-        contact_id=contact.id,
+        contacts=[contact],
     )
     session.add(booking)
     session.commit()

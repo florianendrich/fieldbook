@@ -6,7 +6,7 @@ from sqlalchemy.orm import selectinload
 from database.models.booking import Booking
 from database.models.booking_type import BookingType
 from database.models.resource import Resource
-from service import areas, conflict
+from service import areas, conflict, contact_service
 from service.errors import ConflictError, NotFoundError, ValidationError
 
 
@@ -17,6 +17,7 @@ def list_bookings_for_date(session, day):
             selectinload(Booking.type),
             selectinload(Booking.booker),
             selectinload(Booking.resource),
+            selectinload(Booking.contacts),
         )
         .where(Booking.date == day)
         .order_by(Booking.start_time)
@@ -31,6 +32,7 @@ def list_bookings_between(session, start, end):
             selectinload(Booking.type),
             selectinload(Booking.booker),
             selectinload(Booking.resource),
+            selectinload(Booking.contacts),
         )
         .where(Booking.date >= start, Booking.date <= end)
         .order_by(Booking.date, Booking.start_time)
@@ -117,10 +119,16 @@ def _apply(session, booking, data):
     booking.date = data.get("date")
     booking.start_time = data.get("start_time")
     booking.end_time = data.get("end_time")
-    booking.title = (data.get("title") or "").strip() or None
     booking.booker_id = int(data["booker_id"]) if data.get("booker_id") else None
-    booking.contact_id = int(data["contact_id"]) if data.get("contact_id") else None
-    booking.size = int(data["size"]) if data.get("size") else None
+    if booking.booker_id is not None:
+        # Linked to a booker: title/size/contacts are read live from the booker.
+        booking.title = None
+        booking.size = None
+        booking.contacts = []
+    else:
+        booking.title = (data.get("title") or "").strip() or None
+        booking.size = int(data["size"]) if data.get("size") else None
+        booking.contacts = contact_service.contacts_by_ids(session, data.get("contacts") or [])
     booking.internal_note = data.get("internal_note") or None
     booking.public_note = data.get("public_note") or None
     booking.show_public = bool(data.get("show_public", True))

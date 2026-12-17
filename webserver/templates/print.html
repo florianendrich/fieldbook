@@ -51,7 +51,7 @@
             <td>{{ b.title or '' }}</td>
             {% if internal %}
             <td>{{ b.booker_name or '' }}</td>
-            <td>{{ b.contact_phone or '' }}</td>
+            <td>{{ b.contact_names or '' }}{% if b.contact_phones %} ({{ b.contact_phones }}){% endif %}</td>
             <td>{{ b.size or '' }}</td>
             <td>{{ b.internal_note or '' }}</td>
             {% else %}

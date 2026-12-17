@@ -2,8 +2,10 @@ import datetime
 
 import pytest
 
+from database.models.booker import Booker
 from database.models.booking import Booking
 from database.models.booking_type import BookingType
+from database.models.contact import Contact
 from database.models.resource import Resource
 from service import areas, booking_service
 from service.errors import ConflictError, ValidationError
@@ -178,3 +180,38 @@ def test_delete_booking(session):
     b = booking_service.create_booking(session, _data(resource, btype))
     booking_service.delete_booking(session, b.id)
     assert booking_service.list_bookings_for_date(session, D) == []
+
+
+def test_create_booking_with_booker_clears_manual_fields(session):
+    resource, btype = _seed(session)
+    booker = Booker(name="1. Mannschaft", size=25)
+    contact = Contact(name="Max")
+    booker.contacts = [contact]
+    session.add_all([booker, contact])
+    session.flush()
+
+    b = booking_service.create_booking(
+        session,
+        _data(
+            resource, btype, booker_id=booker.id, title="manuell", size=10, contacts=[contact.id]
+        ),
+    )
+    assert b.booker_id == booker.id
+    assert b.title is None
+    assert b.size is None
+    assert b.contacts == []
+
+
+def test_create_booking_without_booker_stores_manual_fields(session):
+    resource, btype = _seed(session)
+    contact = Contact(name="Max")
+    session.add(contact)
+    session.flush()
+
+    b = booking_service.create_booking(
+        session, _data(resource, btype, title="Platzpflege", size=10, contacts=[contact.id])
+    )
+    assert b.booker_id is None
+    assert b.title == "Platzpflege"
+    assert b.size == 10
+    assert [c.id for c in b.contacts] == [contact.id]

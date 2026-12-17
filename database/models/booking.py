@@ -5,6 +5,7 @@ from sqlalchemy import Boolean, Date, ForeignKey, Integer, String, Text, Time
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base
+from .booking_contact import booking_contacts
 
 if TYPE_CHECKING:
     from .booker import Booker
@@ -28,7 +29,6 @@ class Booking(Base):
     type_id: Mapped[int] = mapped_column(ForeignKey("booking_types.id"))
     title: Mapped[str | None] = mapped_column(String)
     booker_id: Mapped[int | None] = mapped_column(ForeignKey("bookers.id"))
-    contact_id: Mapped[int | None] = mapped_column(ForeignKey("contacts.id"))
     size: Mapped[int | None] = mapped_column(Integer)
     internal_note: Mapped[str | None] = mapped_column(Text)
     public_note: Mapped[str | None] = mapped_column(Text)
@@ -39,5 +39,5 @@ class Booking(Base):
     resource: Mapped["Resource"] = relationship()
     type: Mapped["BookingType"] = relationship()
     booker: Mapped["Booker"] = relationship()
-    contact: Mapped["Contact"] = relationship()
+    contacts: Mapped[list["Contact"]] = relationship(secondary=booking_contacts)
     series: Mapped["BookingSeries"] = relationship(back_populates="bookings")

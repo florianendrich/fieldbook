@@ -72,6 +72,15 @@ def test_booker_form_renders_contacts_multiselect(client):
     assert "Anna" in html
 
 
+def test_booking_and_series_forms_render_booker_dependent_fields(client):
+    _login(client)
+    for path in ("/admin/bookings/new", "/admin/series/new"):
+        html = client.get(path).get_data(as_text=True)
+        assert 'data-booker-dependent="booker_id"' in html
+        assert 'class="multi-select"' in html
+        assert "multiselect.js" in html
+
+
 def test_admin_nav_shown_on_public_day_when_authenticated(client):
     _login(client)
     html = client.get("/day/2026-12-14").get_data(as_text=True)

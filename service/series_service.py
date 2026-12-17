@@ -10,7 +10,7 @@ from database.models.booking_series import BookingSeries
 from database.models.booking_type import BookingType
 from database.models.holiday import Holiday
 from database.models.resource import Resource
-from service import areas, booking_service
+from service import areas, booking_service, contact_service
 from service.errors import NotFoundError, ValidationError
 
 
@@ -127,23 +127,29 @@ def _candidate(data):
 
 
 def _booking_from_series(series, day):
-    return Booking(
+    booking = Booking(
         resource_id=series.resource_id,
         areas_mask=series.areas_mask,
         date=day,
         start_time=series.start_time,
         end_time=series.end_time,
         type_id=series.type_id,
-        title=series.title,
         booker_id=series.booker_id,
-        contact_id=series.contact_id,
-        size=series.size,
         internal_note=series.internal_note,
         public_note=series.public_note,
         show_public=series.show_public,
         series_id=series.id,
         recurrence_status="active",
     )
+    if series.booker_id is not None:
+        # Linked to a booker: title/size/contacts are read live from the booker.
+        booking.title = None
+        booking.size = None
+    else:
+        booking.title = series.title
+        booking.size = series.size
+        booking.contacts = list(series.contacts)
+    return booking
 
 
 def _apply(session, series, data):
@@ -156,10 +162,15 @@ def _apply(session, series, data):
     series.start_time = data.get("start_time")
     series.end_time = data.get("end_time")
     series.interval = int(data.get("interval") or 1)
-    series.title = (data.get("title") or "").strip() or None
     series.booker_id = int(data["booker_id"]) if data.get("booker_id") else None
-    series.contact_id = int(data["contact_id"]) if data.get("contact_id") else None
-    series.size = int(data["size"]) if data.get("size") else None
+    if series.booker_id is not None:
+        series.title = None
+        series.size = None
+        series.contacts = []
+    else:
+        series.title = (data.get("title") or "").strip() or None
+        series.size = int(data["size"]) if data.get("size") else None
+        series.contacts = contact_service.contacts_by_ids(session, data.get("contacts") or [])
     series.internal_note = data.get("internal_note") or None
     series.public_note = data.get("public_note") or None
     series.show_public = bool(data.get("show_public", True))

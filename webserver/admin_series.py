@@ -19,7 +19,7 @@ def _series_form():
     form.resource_id.choices = [(r.id, r.name) for r in resources]
     form.type_id.choices = [(t.id, t.name) for t in booking_type_controller.list_all()]
     form.booker_id.choices = [("", "-")] + [(b.id, b.name) for b in booker_controller.list_all()]
-    form.contact_id.choices = [("", "-")] + [(c.id, c.name) for c in contact_controller.list_all()]
+    form.contacts.choices = [(c.id, c.name) for c in contact_controller.list_all()]
     form.areas.data = form.areas.data or []
     return form, {str(r.id): r.divisions for r in resources}
 

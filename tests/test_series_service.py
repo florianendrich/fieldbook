@@ -3,8 +3,10 @@ from types import SimpleNamespace
 
 import pytest
 
+from database.models.booker import Booker
 from database.models.booking import Booking
 from database.models.booking_type import BookingType
+from database.models.contact import Contact
 from database.models.holiday import Holiday
 from database.models.resource import Resource
 from service import booking_service, series_service
@@ -157,3 +159,36 @@ def test_cancel_occurrence_frees_slot(session):
         areas_mask=occ.areas_mask,
     )
     assert booking_service.find_conflicts(session, candidate) == []
+
+
+def test_create_series_copies_contacts_without_booker(session):
+    resource, btype = _seed(session)
+    contact = Contact(name="Max")
+    session.add(contact)
+    session.flush()
+
+    series, created, _skipped = series_service.create_series(
+        session, _data(resource, btype, contacts=[contact.id])
+    )
+    assert created == 3
+    for occ in series_service.list_occurrences(session, series.id):
+        assert [c.id for c in occ.contacts] == [contact.id]
+
+
+def test_create_series_with_booker_links_live(session):
+    resource, btype = _seed(session)
+    booker = Booker(name="1. Mannschaft", size=25)
+    contact = Contact(name="Max")
+    booker.contacts = [contact]
+    session.add_all([booker, contact])
+    session.flush()
+
+    series, created, _skipped = series_service.create_series(
+        session, _data(resource, btype, booker_id=booker.id, contacts=[contact.id])
+    )
+    assert created == 3
+    for occ in series_service.list_occurrences(session, series.id):
+        assert occ.booker_id == booker.id
+        assert occ.title is None
+        assert occ.size is None
+        assert occ.contacts == []

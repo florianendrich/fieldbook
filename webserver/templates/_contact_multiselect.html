@@ -1,0 +1,11 @@
+<div class="field">
+  {{ form.contacts.label }}
+  <div class="multi-select" data-placeholder="Kontakte suchen…">
+    <select class="multi-select-source" name="contacts" multiple>
+      {% for value, label in form.contacts.choices %}
+      <option value="{{ value }}"{% if value in (form.contacts.data or []) %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% for error in form.contacts.errors %}<div class="error">{{ error }}</div>{% endfor %}
+</div>

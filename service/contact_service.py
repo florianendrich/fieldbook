@@ -8,6 +8,13 @@ def list_contacts(session):
     return session.scalars(select(Contact).order_by(Contact.name)).all()
 
 
+def contacts_by_ids(session, contact_ids):
+    """Resolve a list of contact ids to Contact objects (empty for empty/None)."""
+    if not contact_ids:
+        return []
+    return session.scalars(select(Contact).where(Contact.id.in_(contact_ids))).all()
+
+
 def get_contact(session, contact_id):
     contact = session.get(Contact, contact_id)
     if contact is None:

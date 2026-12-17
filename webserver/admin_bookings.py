@@ -24,7 +24,7 @@ def _booking_form(booking=None, date_str=None, resource_id=None, start_str=None)
     form.resource_id.choices = [(r.id, r.name) for r in resources]
     form.type_id.choices = [(t.id, t.name) for t in booking_type_controller.list_all()]
     form.booker_id.choices = [("", "-")] + [(b.id, b.name) for b in booker_controller.list_all()]
-    form.contact_id.choices = [("", "-")] + [(c.id, c.name) for c in contact_controller.list_all()]
+    form.contacts.choices = [(c.id, c.name) for c in contact_controller.list_all()]
 
     if request.method == "GET":
         if booking is not None:
@@ -38,7 +38,7 @@ def _booking_form(booking=None, date_str=None, resource_id=None, start_str=None)
             form.end_time.data = booking.end_time
             form.title.data = booking.title
             form.booker_id.data = booking.booker_id
-            form.contact_id.data = booking.contact_id
+            form.contacts.data = [c.id for c in booking.contacts]
             form.size.data = booking.size
             form.internal_note.data = booking.internal_note
             form.public_note.data = booking.public_note
