@@ -762,7 +762,7 @@ select.input[multiple] {
 }
 
 /* --------------------------------------------------------------------------
-   11. Day view — timeline
+   11. Day view — scheduler grid (vertical time, horizontal area lanes)
    -------------------------------------------------------------------------- */
 .resource-card {
   background: var(--surface);
@@ -786,21 +786,81 @@ select.input[multiple] {
   font-size: 1rem;
 }
 
-.timeline {
+.day-lane-head {
+  display: flex;
+  margin-bottom: 0.35rem;
+}
+
+.day-time-corner {
+  flex: 0 0 52px;
+}
+
+.day-lane-label {
+  flex: 1 1 0;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 650;
+  color: var(--text-muted);
+  padding: 2px 0;
+}
+
+.day-body {
   position: relative;
-  height: 168px;
-  margin-top: 0.6rem;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  margin-left: 52px;
   overflow: hidden;
+}
+
+.day-gutter {
+  position: absolute;
+  left: -52px;
+  top: 0;
+  width: 52px;
+  height: 100%;
+}
+
+.day-hour-label {
+  position: absolute;
+  right: 8px;
+  transform: translateY(-50%);
+  font-size: 0.66rem;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.day-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  pointer-events: none;
+}
+
+.day-line.hour {
+  background: var(--border-strong);
+}
+
+.day-line.minor {
+  background: var(--border);
+}
+
+.day-lane-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border);
+  pointer-events: none;
 }
 
 .timeline-block {
   position: absolute;
   display: flex;
   align-items: center;
-  padding: 3px 8px;
+  padding: 2px 8px;
   color: #fff;
   font-size: 0.74rem;
   font-weight: 600;

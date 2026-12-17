@@ -103,3 +103,24 @@ def test_option_by_mask():
     # none
     assert areas.option_by_mask("none", 15) == [15]
     assert areas.option_by_mask("none", 3) == []
+
+
+def test_lane_count_and_labels():
+    assert areas.lane_count("quarters") == 4
+    assert areas.lane_count("halves") == 2
+    assert areas.lane_count("none") == 1
+    assert areas.lane_labels("quarters") == ["Q1", "Q2", "Q3", "Q4"]
+    assert areas.lane_labels("halves") == ["Hälfte 1", "Hälfte 2"]
+    assert areas.lane_labels("none") == ["Ganzes Feld"]
+
+
+def test_lane_runs():
+    assert areas.lane_runs(15, "quarters") == [(0, 4)]
+    assert areas.lane_runs(3, "quarters") == [(0, 2)]
+    assert areas.lane_runs(12, "quarters") == [(2, 2)]
+    # halves: quarters 0-1 → lane 0, quarters 2-3 → lane 1
+    assert areas.lane_runs(3, "halves") == [(0, 1)]
+    assert areas.lane_runs(12, "halves") == [(1, 1)]
+    assert areas.lane_runs(15, "halves") == [(0, 2)]
+    # none: everything in one lane
+    assert areas.lane_runs(15, "none") == [(0, 1)]

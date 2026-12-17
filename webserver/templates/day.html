@@ -29,7 +29,23 @@
         <span class="resource-name">{{ r.name }}</span>
         <span class="muted">{{ r.size or '' }}</span>
       </div>
-      <div class="timeline">
+
+      <div class="day-lane-head">
+        <span class="day-time-corner"></span>
+        {% for label in lane_labels[r.id] %}<span class="day-lane-label">{{ label }}</span>{% endfor %}
+      </div>
+
+      <div class="day-body" style="height: {{ grid.total_minutes }}px;">
+        <div class="day-gutter">
+          {% for h in grid.hours %}<span class="day-hour-label" style="top: {{ h.top_px }}px">{{ h.label }}</span>{% endfor %}
+        </div>
+
+        {% for m in grid.minors %}<div class="day-line minor" style="top: {{ m }}px"></div>{% endfor %}
+        {% for h in grid.hours %}<div class="day-line hour" style="top: {{ h.top_px }}px"></div>{% endfor %}
+        {% for i in range(1, lane_counts[r.id]) %}
+          <div class="day-lane-line" style="left: {{ (i * 100 / lane_counts[r.id]) | round(4) }}%"></div>
+        {% endfor %}
+
         {% for block in blocks_by_resource[r.id] %}
           {% set b = block.booking %}
           <a href="{{ url_for('booking_detail', booking_id=b.id) }}"

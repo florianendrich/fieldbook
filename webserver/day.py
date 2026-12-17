@@ -10,7 +10,7 @@ from controller import (
     resource_controller,
     settings_controller,
 )
-from service import clock, day_layout, public_queries
+from service import areas, clock, day_layout, public_queries
 from webserver import app
 
 
@@ -48,7 +48,12 @@ def _filter_context():
     return bookers, types, booker_id, type_id
 
 
-def _day_range(bookings):
+def _minutes(t) -> int:
+    return t.hour * 60 + t.minute
+
+
+def _day_range(bookings, grid_minutes) -> tuple[time, time]:
+    """Fixed-ish day window: 07:00-23:00, expanded to any booking, snapped to grid."""
     start = time(7, 0)
     end = time(23, 0)
     for b in bookings:
@@ -56,7 +61,34 @@ def _day_range(bookings):
             start = b.start_time
         if b.end_time > end:
             end = b.end_time
-    return start, end
+    step = max(1, grid_minutes)
+    start_m = (_minutes(start) // step) * step
+    end_m = ((_minutes(end) + step - 1) // step) * step
+    return time(start_m // 60, start_m % 60), time(end_m // 60, end_m % 60)
+
+
+def _grid(day_start, day_end, grid_minutes) -> dict:
+    """Hour labels + gridline ticks (px offsets, 1px = 1 minute) for the day body."""
+    start_m = _minutes(day_start)
+    end_m = _minutes(day_end)
+    total = end_m - start_m
+
+    hours = []
+    m = (start_m + 59) // 60 * 60
+    while m <= end_m:
+        hours.append({"top_px": m - start_m, "label": f"{m // 60:02d}:00"})
+        m += 60
+
+    minors = []
+    step = max(1, grid_minutes)
+    if step < 60:
+        m = start_m
+        while m <= end_m:
+            if m % 60 != 0:
+                minors.append(m - start_m)
+            m += step
+
+    return {"hours": hours, "minors": minors, "total_minutes": total}
 
 
 @app.route("/")
@@ -74,13 +106,21 @@ def day(date_str):
     public = _public_bookings(bookings, settings, booker_id, type_id)
 
     resources = [r for r in resource_controller.list_all() if r.active]
-    day_start, day_end = _day_range(bookings)
+    day_start, day_end = _day_range(bookings, settings.grid_minutes)
+    grid = _grid(day_start, day_end, settings.grid_minutes)
+
     blocks_by_resource = {
         r.id: day_layout.build_blocks(
-            [p for p in public if p.resource_id == r.id], day_start, day_end
+            [p for p in public if p.resource_id == r.id],
+            day_start,
+            day_end,
+            r.divisions,
         )
         for r in resources
     }
+    lane_counts = {r.id: areas.lane_count(r.divisions) for r in resources}
+    lane_labels = {r.id: areas.lane_labels(r.divisions) for r in resources}
+
     return render_template(
         "day.html",
         day=the_day,
@@ -88,6 +128,9 @@ def day(date_str):
         next_day=the_day + timedelta(days=1),
         resources=resources,
         blocks_by_resource=blocks_by_resource,
+        lane_counts=lane_counts,
+        lane_labels=lane_labels,
+        grid=grid,
         bookers=bookers,
         types=types,
         booker_id=booker_id,

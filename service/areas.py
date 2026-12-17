@@ -18,6 +18,23 @@ HALF_2 = Q3 | Q4  # 12
 
 DIVISIONS = ("quarters", "halves", "none")
 
+# Number of visual lanes on the day view per division mode.
+LANE_COUNTS = {"quarters": 4, "halves": 2, "none": 1}
+
+
+def lane_count(divisions: str) -> int:
+    """Visual lanes a resource shows on the day view (4 / 2 / 1)."""
+    return LANE_COUNTS.get(divisions, 4)
+
+
+def lane_labels(divisions: str) -> list[str]:
+    """Human-readable labels for the visual lanes of a resource."""
+    if divisions == "halves":
+        return ["Hälfte 1", "Hälfte 2"]
+    if divisions == "none":
+        return ["Ganzes Feld"]
+    return ["Q1", "Q2", "Q3", "Q4"]
+
 
 def valid_masks_for(divisions: str) -> tuple[int, ...]:
     """The area masks a resource allows, depending on its division mode.
@@ -73,6 +90,21 @@ def runs(mask: int) -> list[tuple[int, int]]:
             result[-1] = (result[-1][0], result[-1][1] + 1)
         else:
             result.append((idx, 1))
+    return result
+
+
+def lane_runs(mask: int, divisions: str) -> list[tuple[int, int]]:
+    """Contiguous lane runs for a division mode, as [(start_lane, count), ...].
+
+    quarters: 4 lanes, 1 quarter per lane (identical to `runs`).
+    halves:   2 lanes, quarters 0-1 → lane 0, quarters 2-3 → lane 1.
+    none:     1 lane spanning all four quarters.
+    """
+    n = LANE_COUNTS.get(divisions, 4)
+    per_lane = 4 // n
+    result = []
+    for start, count in runs(mask):
+        result.append((start // per_lane, count // per_lane))
     return result
 
 
