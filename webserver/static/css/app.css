@@ -934,37 +934,50 @@ select.input[multiple] {
   left: 50%;
   transform: translate(-50%, -50%);
   display: none;
-  width: 26px;
-  height: 26px;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
   border-radius: var(--radius-pill);
-  background-color: var(--primary);
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M12%205v14M5%2012h14'%20stroke='%23ffffff'%20stroke-width='2.5'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E");
-  background-size: 62%;
-  background-position: center;
-  background-repeat: no-repeat;
+  background: var(--primary);
+  color: #fff;
+  border: 2px solid #fff;
   pointer-events: none;
   z-index: 4;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow);
+}
+
+.day-add-indicator svg {
+  width: 56%;
+  height: 56%;
+  display: block;
 }
 
 .day-add {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 auto;
   width: 1.4rem;
   height: 1.4rem;
   border-radius: var(--radius-pill);
-  background-color: var(--primary);
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M12%205v14M5%2012h14'%20stroke='%23ffffff'%20stroke-width='2.5'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E");
-  background-size: 60%;
-  background-position: center;
-  background-repeat: no-repeat;
+  background: var(--primary);
+  color: #fff;
+  box-shadow: var(--shadow-xs);
   text-decoration: none;
-  transition: filter 0.12s ease;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+
+.day-add svg {
+  width: 58%;
+  height: 58%;
+  display: block;
 }
 
 .day-add:hover {
-  filter: brightness(1.1);
+  transform: scale(1.08);
+  box-shadow: var(--shadow-sm);
+  filter: brightness(1.05);
   color: #fff;
 }
 
@@ -992,10 +1005,17 @@ select.input[multiple] {
 }
 
 .week-day-head {
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
   margin-bottom: 0.5rem;
   padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--border);
+}
+
+.week-day-meta {
+  text-align: center;
 }
 
 .week-day-head strong {
@@ -1049,6 +1069,14 @@ select.input[multiple] {
   color: var(--text-faint);
 }
 
+.month-cell-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  margin-bottom: 2px;
+}
+
 .month-table .day-num {
   display: inline-flex;
   align-items: center;
@@ -1058,7 +1086,6 @@ select.input[multiple] {
   border-radius: var(--radius-pill);
   font-weight: 650;
   color: var(--text);
-  margin-bottom: 2px;
   text-decoration: none;
   transition: background 0.12s ease, color 0.12s ease;
 }

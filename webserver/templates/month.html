@@ -32,11 +32,15 @@
         <tr>
           {% for d in week %}
           <td class="{% if d.month != first.month %}outside{% endif %}{% if today is defined and d == today %} today{% endif %}">
-            <a class="day-num" href="{{ url_for('day', date_str=d.isoformat()) }}">{{ d.day }}</a>
-            {% if is_admin %}
-            <a class="day-add" href="{{ url_for('admin_booking_new', date=d.isoformat()) }}"
-               title="Neue Buchung am {{ d.isoformat() }}" aria-label="Neue Buchung am {{ d.isoformat() }}"></a>
-            {% endif %}
+            <div class="month-cell-head">
+              <a class="day-num" href="{{ url_for('day', date_str=d.isoformat()) }}">{{ d.day }}</a>
+              {% if is_admin %}
+              <a class="day-add" href="{{ url_for('admin_booking_new', date=d.isoformat()) }}"
+                 title="Neue Buchung am {{ d.isoformat() }}" aria-label="Neue Buchung am {{ d.isoformat() }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              </a>
+              {% endif %}
+            </div>
             {% for b in by_day[d] %}
               <a href="{% if is_admin %}{{ url_for('admin_booking_edit', booking_id=b.id) }}{% else %}{{ url_for('booking_detail', booking_id=b.id) }}{% endif %}"
                  class="booking-pill{% if is_admin and not b.show_public %} booking-pill-private{% endif %}"

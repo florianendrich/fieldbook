@@ -26,11 +26,15 @@
     {% for d in days %}
     <div class="week-day{% if today is defined and d == today %} today{% endif %}">
       <div class="week-day-head">
-        <strong>{{ d | format_date('EEEE') }}</strong>
-        <span class="muted">{{ d.strftime('%d.%m.') }}</span>
+        <div class="week-day-meta">
+          <strong>{{ d | format_date('EEEE') }}</strong>
+          <span class="muted">{{ d.strftime('%d.%m.') }}</span>
+        </div>
         {% if is_admin %}
         <a class="day-add" href="{{ url_for('admin_booking_new', date=d.isoformat()) }}"
-           title="Neue Buchung am {{ d.isoformat() }}" aria-label="Neue Buchung am {{ d.isoformat() }}"></a>
+           title="Neue Buchung am {{ d.isoformat() }}" aria-label="Neue Buchung am {{ d.isoformat() }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </a>
         {% endif %}
       </div>
       {% for b in by_day[d] %}
