@@ -16,6 +16,27 @@ WHOLE = Q1 | Q2 | Q3 | Q4  # 15
 HALF_1 = Q1 | Q2  # 3
 HALF_2 = Q3 | Q4  # 12
 
+DIVISIONS = ("quarters", "halves", "none")
+
+
+def valid_masks_for(divisions: str) -> tuple[int, ...]:
+    """The area masks a resource allows, depending on its division mode.
+
+    quarters: any subset of Q1..Q4 (1..15).
+    halves:   half 1 (3), half 2 (12), or both together (15).
+    none:     whole field only (15).
+    """
+    if divisions == "halves":
+        return (HALF_1, HALF_2, WHOLE)
+    if divisions == "none":
+        return (WHOLE,)
+    return tuple(range(1, WHOLE + 1))
+
+
+def is_valid_mask_for(mask: int, divisions: str) -> bool:
+    """True if `mask` is allowed for a resource with the given divisions."""
+    return mask in valid_masks_for(divisions)
+
 
 def combine(*areas: int) -> int:
     """Combine area masks with bitwise OR."""
@@ -64,3 +85,14 @@ def label(mask: int) -> str:
     if mask == HALF_2:
         return "Hälfte 2"
     return " + ".join(AREA_NAMES[q] for q in QUARTERS if mask & q) or "-"
+
+
+def option_by_mask(divisions: str, mask: int) -> list[int]:
+    """The checkbox masks that must be checked to represent a stored `mask`."""
+    if divisions == "quarters":
+        return quarters(mask)
+    if divisions == "halves":
+        if mask == WHOLE:
+            return [HALF_1, HALF_2]
+        return [mask] if mask in (HALF_1, HALF_2) else []
+    return [WHOLE] if mask == WHOLE else []

@@ -1,0 +1,76 @@
+<div class="field">
+  <label>Bereiche</label>
+  <div class="area-picker" data-resource-divisions='{{ resource_divisions | tojson }}'>
+    <div class="area-options" data-divisions="quarters">
+      <label class="area-check"><input type="checkbox" name="areas" value="1"{% if 1 in form.areas.data %} checked{% endif %}> Q1</label>
+      <label class="area-check"><input type="checkbox" name="areas" value="2"{% if 2 in form.areas.data %} checked{% endif %}> Q2</label>
+      <label class="area-check"><input type="checkbox" name="areas" value="4"{% if 4 in form.areas.data %} checked{% endif %}> Q3</label>
+      <label class="area-check"><input type="checkbox" name="areas" value="8"{% if 8 in form.areas.data %} checked{% endif %}> Q4</label>
+      <div class="area-shortcuts">
+        <button type="button" class="btn btn-sm" data-check="1,2,4,8">Ganzes Feld</button>
+        <button type="button" class="btn btn-sm" data-check="1,2">Hälfte 1</button>
+        <button type="button" class="btn btn-sm" data-check="4,8">Hälfte 2</button>
+      </div>
+    </div>
+    <div class="area-options" data-divisions="halves">
+      <label class="area-check"><input type="checkbox" name="areas" value="3"{% if 3 in form.areas.data %} checked{% endif %}> Hälfte 1</label>
+      <label class="area-check"><input type="checkbox" name="areas" value="12"{% if 12 in form.areas.data %} checked{% endif %}> Hälfte 2</label>
+      <div class="area-shortcuts">
+        <button type="button" class="btn btn-sm" data-check="3,12">Ganzes Feld</button>
+      </div>
+    </div>
+    <div class="area-options" data-divisions="none">
+      <label class="area-check"><input type="checkbox" name="areas" value="15" checked> Ganzes Feld</label>
+    </div>
+  </div>
+  {% for error in form.areas.errors %}<div class="error">{{ error }}</div>{% endfor %}
+</div>
+<script>
+(function () {
+  var picker = document.querySelector('.area-picker');
+  if (!picker) return;
+  var divisionsMap = JSON.parse(picker.getAttribute('data-resource-divisions') || '{}');
+  var resourceSelect = document.getElementById('resource_id');
+
+  function activeDivisions() {
+    if (!resourceSelect) return 'quarters';
+    return divisionsMap[resourceSelect.value] || 'quarters';
+  }
+
+  function refresh(keepChecks) {
+    var current = activeDivisions();
+    picker.querySelectorAll('.area-options').forEach(function (group) {
+      var active = group.getAttribute('data-divisions') === current;
+      group.style.display = active ? '' : 'none';
+      group.querySelectorAll('input').forEach(function (input) {
+        input.disabled = !active;
+        if (!active && !keepChecks) input.checked = false;
+      });
+    });
+    if (current === 'none') {
+      var noneBox = picker.querySelector('.area-options[data-divisions="none"] input');
+      if (noneBox) noneBox.checked = true;
+    }
+  }
+
+  picker.querySelectorAll('.area-shortcuts button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var vals = (btn.getAttribute('data-check') || '').split(',').map(Number);
+      var group = btn.closest('.area-options');
+      group.querySelectorAll('input').forEach(function (input) {
+        input.checked = vals.indexOf(parseInt(input.value, 10)) !== -1;
+      });
+    });
+  });
+
+  if (resourceSelect) {
+    resourceSelect.addEventListener('change', function () {
+      refresh(false);
+      var group = picker.querySelector('.area-options[data-divisions="' + activeDivisions() + '"]');
+      group.querySelectorAll('input').forEach(function (input) { input.checked = true; });
+    });
+  }
+
+  refresh(true);
+})();
+</script>

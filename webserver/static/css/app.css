@@ -491,6 +491,34 @@ td.actions form {
   gap: 0.5rem;
 }
 
+.area-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.1rem;
+  margin-bottom: 0.4rem;
+}
+
+.area-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.area-check input[type="checkbox"] {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--primary);
+  flex: 0 0 auto;
+}
+
+.area-shortcuts {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.2rem;
+}
+
 .input {
   width: 100%;
   padding: 0.5rem 0.7rem;

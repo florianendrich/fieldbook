@@ -40,7 +40,10 @@ def _apply(resource, data):
     resource.name = (data.get("name") or "").strip()
     resource.kind = data.get("kind") or "field"
     resource.size = data.get("size") or None
+    resource.divisions = data.get("divisions") or "quarters"
     resource.active = bool(data.get("active", True))
     resource.sort_order = int(data.get("sort_order") or 0)
     if not resource.name:
         raise ValidationError({"name": "Name ist erforderlich."})
+    if resource.divisions not in ("quarters", "halves", "none"):
+        raise ValidationError({"divisions": "Ungültige Teilbarkeit."})

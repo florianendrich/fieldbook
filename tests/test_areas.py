@@ -65,3 +65,41 @@ def test_label():
     assert areas.label(areas.HALF_2) == "Hälfte 2"
     assert areas.label(13) == "Q1 + Q3 + Q4"
     assert areas.label(0) == "-"
+
+
+def test_valid_masks_for_divisions():
+    assert areas.valid_masks_for("quarters") == tuple(range(1, 16))
+    assert areas.valid_masks_for("halves") == (3, 12, 15)
+    assert areas.valid_masks_for("none") == (15,)
+
+
+def test_is_valid_mask_for():
+    # quarters: any 1..15
+    assert areas.is_valid_mask_for(1, "quarters")
+    assert areas.is_valid_mask_for(15, "quarters")
+    assert not areas.is_valid_mask_for(0, "quarters")
+    assert not areas.is_valid_mask_for(16, "quarters")
+    # halves: only 3, 12, 15
+    assert areas.is_valid_mask_for(3, "halves")
+    assert areas.is_valid_mask_for(12, "halves")
+    assert areas.is_valid_mask_for(15, "halves")
+    assert not areas.is_valid_mask_for(1, "halves")
+    assert not areas.is_valid_mask_for(7, "halves")
+    # none: only whole
+    assert areas.is_valid_mask_for(15, "none")
+    assert not areas.is_valid_mask_for(3, "none")
+
+
+def test_option_by_mask():
+    # quarters: whole field is the four quarters
+    assert areas.option_by_mask("quarters", 15) == [1, 2, 4, 8]
+    assert areas.option_by_mask("quarters", 3) == [1, 2]
+    assert areas.option_by_mask("quarters", 13) == [1, 4, 8]
+    # halves: whole is both halves
+    assert areas.option_by_mask("halves", 15) == [3, 12]
+    assert areas.option_by_mask("halves", 3) == [3]
+    assert areas.option_by_mask("halves", 12) == [12]
+    assert areas.option_by_mask("halves", 1) == []
+    # none
+    assert areas.option_by_mask("none", 15) == [15]
+    assert areas.option_by_mask("none", 3) == []

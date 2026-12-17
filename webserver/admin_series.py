@@ -15,13 +15,13 @@ from webserver.forms import BookingSeriesForm
 
 def _series_form():
     form = BookingSeriesForm()
-    form.resource_id.choices = [
-        (r.id, r.name) for r in resource_controller.list_all() if r.active
-    ]
+    resources = [r for r in resource_controller.list_all() if r.active]
+    form.resource_id.choices = [(r.id, r.name) for r in resources]
     form.type_id.choices = [(t.id, t.name) for t in booking_type_controller.list_all()]
     form.booker_id.choices = [("", "-")] + [(b.id, b.name) for b in booker_controller.list_all()]
     form.contact_id.choices = [("", "-")] + [(c.id, c.name) for c in contact_controller.list_all()]
-    return form
+    form.areas.data = form.areas.data or []
+    return form, {str(r.id): r.divisions for r in resources}
 
 
 def _series_data(form):
@@ -42,7 +42,7 @@ def admin_series():
 @app.route("/admin/series/new", methods=["GET", "POST"])
 @login_required
 def admin_series_new():
-    form = _series_form()
+    form, resource_divisions = _series_form()
     preview = None
     if form.validate_on_submit():
         data = _series_data(form)
@@ -58,7 +58,11 @@ def admin_series_new():
         except ServiceError as e:
             flash(str(e), "danger")
     return render_template(
-        "admin/series/form.html", form=form, title="Neue Serie", preview=preview
+        "admin/series/form.html",
+        form=form,
+        resource_divisions=resource_divisions,
+        title="Neue Serie",
+        preview=preview,
     )
 
 

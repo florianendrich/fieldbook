@@ -128,15 +128,16 @@ def _apply(session, booking, data):
 
 
 def _validate(session, booking):
-    if not areas.is_valid_mask(booking.areas_mask):
-        raise ValidationError({"areas_mask": "Ungültiger Bereich."})
+    resource = session.get(Resource, booking.resource_id)
+    if resource is None:
+        raise ValidationError({"resource_id": "Ressource nicht gefunden."})
+    if not areas.is_valid_mask_for(booking.areas_mask, resource.divisions):
+        raise ValidationError({"areas_mask": "Ungültiger Bereich für diese Ressource."})
     if booking.date is None:
         raise ValidationError({"date": "Datum ist erforderlich."})
     if booking.start_time is None or booking.end_time is None:
         raise ValidationError({"end_time": "Zeiten sind erforderlich."})
     if booking.start_time >= booking.end_time:
         raise ValidationError({"end_time": "Endzeit muss nach der Startzeit liegen."})
-    if session.get(Resource, booking.resource_id) is None:
-        raise ValidationError({"resource_id": "Ressource nicht gefunden."})
     if session.get(BookingType, booking.type_id) is None:
         raise ValidationError({"type_id": "Buchungsart nicht gefunden."})

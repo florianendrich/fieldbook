@@ -18,9 +18,8 @@ from webserver.forms import BookingForm
 
 def _booking_form(booking=None, date_str=None):
     form = BookingForm()
-    form.resource_id.choices = [
-        (r.id, r.name) for r in resource_controller.list_all() if r.active
-    ]
+    resources = [r for r in resource_controller.list_all() if r.active]
+    form.resource_id.choices = [(r.id, r.name) for r in resources]
     form.type_id.choices = [(t.id, t.name) for t in booking_type_controller.list_all()]
     form.booker_id.choices = [("", "-")] + [(b.id, b.name) for b in booker_controller.list_all()]
     form.contact_id.choices = [("", "-")] + [(c.id, c.name) for c in contact_controller.list_all()]
@@ -29,7 +28,9 @@ def _booking_form(booking=None, date_str=None):
         if booking is not None:
             form.resource_id.data = booking.resource_id
             form.type_id.data = booking.type_id
-            form.areas.data = areas.quarters(booking.areas_mask)
+            form.areas.data = areas.option_by_mask(
+                booking.resource.divisions, booking.areas_mask
+            )
             form.date.data = booking.date
             form.start_time.data = booking.start_time
             form.end_time.data = booking.end_time
@@ -42,7 +43,8 @@ def _booking_form(booking=None, date_str=None):
             form.show_public.data = booking.show_public
         elif date_str:
             form.date.data = date.fromisoformat(date_str)
-    return form
+    form.areas.data = form.areas.data or []
+    return form, {str(r.id): r.divisions for r in resources}
 
 
 def _booking_data(form):
@@ -70,7 +72,7 @@ def admin_bookings():
 @app.route("/admin/bookings/new", methods=["GET", "POST"])
 @login_required
 def admin_booking_new():
-    form = _booking_form(date_str=request.args.get("date"))
+    form, resource_divisions = _booking_form(date_str=request.args.get("date"))
     if form.validate_on_submit():
         try:
             booking_controller.create(_booking_data(form))
@@ -78,14 +80,19 @@ def admin_booking_new():
             return redirect(url_for("admin_bookings", date=form.date.data.isoformat()))
         except ServiceError as e:
             flash(str(e), "danger")
-    return render_template("admin/bookings/form.html", form=form, title="Neue Buchung")
+    return render_template(
+        "admin/bookings/form.html",
+        form=form,
+        resource_divisions=resource_divisions,
+        title="Neue Buchung",
+    )
 
 
 @app.route("/admin/bookings/<int:booking_id>/edit", methods=["GET", "POST"])
 @login_required
 def admin_booking_edit(booking_id):
     booking = booking_controller.get(booking_id)
-    form = _booking_form(booking=booking)
+    form, resource_divisions = _booking_form(booking=booking)
     if form.validate_on_submit():
         try:
             booking_controller.update(booking_id, _booking_data(form))
@@ -93,7 +100,12 @@ def admin_booking_edit(booking_id):
             return redirect(url_for("admin_bookings", date=form.date.data.isoformat()))
         except ServiceError as e:
             flash(str(e), "danger")
-    return render_template("admin/bookings/form.html", form=form, title="Buchung bearbeiten")
+    return render_template(
+        "admin/bookings/form.html",
+        form=form,
+        resource_divisions=resource_divisions,
+        title="Buchung bearbeiten",
+    )
 
 
 @app.route("/admin/bookings/<int:booking_id>/delete", methods=["POST"])

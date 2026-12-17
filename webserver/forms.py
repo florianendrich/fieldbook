@@ -13,12 +13,18 @@ from wtforms.validators import DataRequired, Optional
 
 RESOURCE_KIND_CHOICES = [("field", "Feld"), ("hall", "Halle")]
 BOOKER_KIND_CHOICES = [("team", "Mannschaft"), ("club", "Verein"), ("other", "Sonstiges")]
+DIVISION_CHOICES = [
+    ("quarters", "Viertel (4 Bereiche)"),
+    ("halves", "Hälften (2 Bereiche)"),
+    ("none", "Nicht teilbar (Ganzes Feld)"),
+]
 
 
 class ResourceForm(FlaskForm):
     name = StringField("Name", validators=[DataRequired()])
     kind = SelectField("Art", choices=RESOURCE_KIND_CHOICES, default="field")
     size = StringField("Größe", validators=[Optional()])
+    divisions = SelectField("Teilbarkeit", choices=DIVISION_CHOICES, default="quarters")
     active = BooleanField("Aktiv", default=True)
     sort_order = IntegerField("Sortierung", validators=[Optional()], default=0)
 
@@ -64,13 +70,26 @@ def optional_int(value):
     return int(value)
 
 
+# All area masks that can appear in the area checkbox UI (for form validation).
+# The service layer further validates the mask against the resource's divisions.
+AREA_CHOICES = [
+    (1, "Q1"),
+    (2, "Q2"),
+    (4, "Q3"),
+    (8, "Q4"),
+    (3, "Hälfte 1"),
+    (12, "Hälfte 2"),
+    (15, "Ganzes Feld"),
+]
+
+
 class BookingForm(FlaskForm):
     resource_id = SelectField("Ressource", coerce=int, validators=[DataRequired()])
     type_id = SelectField("Buchungsart", coerce=int, validators=[DataRequired()])
     areas = SelectMultipleField(
         "Bereiche",
         coerce=int,
-        choices=[(1, "Q1"), (2, "Q2"), (4, "Q3"), (8, "Q4")],
+        choices=AREA_CHOICES,
         validators=[DataRequired()],
     )
     date = DateField("Datum", format="%Y-%m-%d", validators=[DataRequired()])
@@ -102,7 +121,7 @@ class BookingSeriesForm(FlaskForm):
     areas = SelectMultipleField(
         "Bereiche",
         coerce=int,
-        choices=[(1, "Q1"), (2, "Q2"), (4, "Q3"), (8, "Q4")],
+        choices=AREA_CHOICES,
         validators=[DataRequired()],
     )
     weekday = SelectField(

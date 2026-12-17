@@ -154,6 +154,25 @@ def test_validation_rejects_bad_mask(session):
         booking_service.create_booking(session, _data(resource, btype, areas_mask=0))
 
 
+def test_validation_rejects_mask_incompatible_with_divisions(session):
+    resource, btype = _seed(session)
+    resource.divisions = "halves"
+    session.flush()
+    # A single quarter (Q1 = 1) is not a valid selection on a halves-only field.
+    with pytest.raises(ValidationError):
+        booking_service.create_booking(session, _data(resource, btype, areas_mask=1))
+
+
+def test_validation_allows_whole_on_none_division(session):
+    resource, btype = _seed(session)
+    resource.divisions = "none"
+    session.flush()
+    b = booking_service.create_booking(session, _data(resource, btype, areas_mask=15))
+    assert b.id is not None
+    with pytest.raises(ValidationError):
+        booking_service.create_booking(session, _data(resource, btype, areas_mask=3))
+
+
 def test_delete_booking(session):
     resource, btype = _seed(session)
     b = booking_service.create_booking(session, _data(resource, btype))

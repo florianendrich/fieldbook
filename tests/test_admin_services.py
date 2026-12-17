@@ -13,13 +13,25 @@ from service.errors import ValidationError
 def test_resource_crud(session):
     r = resource_service.create_resource(session, {"name": "Platz 1", "kind": "field"})
     assert r.id is not None
+    assert r.divisions == "quarters"
     assert resource_service.get_resource(session, r.id).name == "Platz 1"
 
     resource_service.update_resource(
-        session, r.id, {"name": "Platz A", "kind": "hall", "active": False, "sort_order": 2}
+        session,
+        r.id,
+        {
+            "name": "Platz A",
+            "kind": "hall",
+            "divisions": "halves",
+            "active": False,
+            "sort_order": 2,
+        },
     )
     updated = resource_service.get_resource(session, r.id)
-    assert updated.name == "Platz A" and updated.kind == "hall" and updated.active is False
+    assert updated.name == "Platz A"
+    assert updated.kind == "hall"
+    assert updated.divisions == "halves"
+    assert updated.active is False
 
     resource_service.delete_resource(session, r.id)
     assert resource_service.list_resources(session) == []
@@ -28,6 +40,11 @@ def test_resource_crud(session):
 def test_resource_requires_name(session):
     with pytest.raises(ValidationError):
         resource_service.create_resource(session, {"name": "  "})
+
+
+def test_resource_rejects_bad_divisions(session):
+    with pytest.raises(ValidationError):
+        resource_service.create_resource(session, {"name": "Platz 1", "divisions": "thirds"})
 
 
 def test_booking_type_crud(session):

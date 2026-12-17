@@ -13,12 +13,7 @@
       {{ render_field(form.start_time, type="time") }}
       {{ render_field(form.end_time, type="time") }}
     </div>
-    {{ render_field(form.areas) }}
-    <div class="field">
-      <button type="button" class="btn btn-sm" onclick="setAreas([1,2,4,8])">Ganzes Feld</button>
-      <button type="button" class="btn btn-sm" onclick="setAreas([1,2])">Hälfte 1</button>
-      <button type="button" class="btn btn-sm" onclick="setAreas([4,8])">Hälfte 2</button>
-    </div>
+    {% include "_area_picker.html" %}
     {{ render_field(form.title) }}
     {{ render_field(form.booker_id) }}
     {{ render_field(form.contact_id) }}
@@ -32,11 +27,4 @@
     </div>
   </form>
 </div>
-<script>
-function setAreas(vals) {
-  document.querySelectorAll('select[name="areas"] option').forEach(function (o) {
-    o.selected = vals.indexOf(parseInt(o.value, 10)) !== -1;
-  });
-}
-</script>
 {% endblock %}
