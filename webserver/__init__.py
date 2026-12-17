@@ -50,6 +50,14 @@ def inject_settings():
     return {"settings": settings_controller.get(), "current_lang": get_locale()}
 
 
+@app.context_processor
+def inject_today():
+    """Expose today's date (Europe/Berlin) to every template."""
+    from service import clock
+
+    return {"today": clock.today()}
+
+
 # Register routes and CLI commands after `app` exists (avoids circular imports).
 from . import (  # noqa: E402, F401
     admin,

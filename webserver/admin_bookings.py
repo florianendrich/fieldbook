@@ -73,23 +73,10 @@ def _booking_data(form):
     return data
 
 
-@app.route("/admin/bookings")
-@login_required
-def admin_bookings():
-    date_str = request.args.get("date") or clock.today().isoformat()
-    try:
-        day = date.fromisoformat(date_str)
-    except ValueError:
-        day = clock.today()
-    return render_template(
-        "admin/bookings/list.html", day=day, bookings=booking_controller.list_for_date(day)
-    )
-
-
 @app.route("/admin/bookings/new", methods=["GET", "POST"])
 @login_required
 def admin_booking_new():
-    back_url = request.referrer or url_for("admin_bookings")
+    back_url = request.referrer or url_for("day", date_str=clock.today().isoformat())
     form, resource_divisions = _booking_form(
         date_str=request.args.get("date"),
         resource_id=request.args.get("resource_id", type=int),
@@ -116,7 +103,7 @@ def admin_booking_new():
 @login_required
 def admin_booking_edit(booking_id):
     booking = booking_controller.get(booking_id)
-    back_url = request.referrer or url_for("admin_bookings")
+    back_url = request.referrer or url_for("day", date_str=clock.today().isoformat())
     form, resource_divisions = _booking_form(booking=booking)
     if form.validate_on_submit():
         try:
@@ -150,7 +137,7 @@ def admin_booking_delete(booking_id):
             flash("Buchung gelöscht.", "success")
     except ServiceError as e:
         flash(str(e), "danger")
-    return redirect(request.referrer or url_for("admin_bookings"))
+    return redirect(request.referrer or url_for("day", date_str=clock.today().isoformat()))
 
 
 @app.route("/admin/bookings/<int:booking_id>/cancel", methods=["POST"])
@@ -161,7 +148,7 @@ def admin_booking_cancel(booking_id):
         flash("Buchung ausgelassen (Slot freigegeben).", "success")
     except ServiceError as e:
         flash(str(e), "danger")
-    return redirect(request.referrer or url_for("admin_bookings"))
+    return redirect(request.referrer or url_for("day", date_str=clock.today().isoformat()))
 
 
 @app.route("/admin/bookings/<int:booking_id>/reactivate", methods=["POST"])
@@ -172,4 +159,4 @@ def admin_booking_reactivate(booking_id):
         flash("Buchung wieder aktiviert.", "success")
     except ServiceError as e:
         flash(str(e), "danger")
-    return redirect(request.referrer or url_for("admin_bookings"))
+    return redirect(request.referrer or url_for("day", date_str=clock.today().isoformat()))

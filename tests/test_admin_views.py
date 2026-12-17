@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from database import database_controller
@@ -58,18 +60,27 @@ def test_boolean_fields_render_as_checkboxes(client):
 def test_admin_nav_shown_on_public_day_when_authenticated(client):
     _login(client)
     html = client.get("/day/2026-12-14").get_data(as_text=True)
-    assert "/admin/bookings" in html
+    assert "/admin/series" in html
+    assert "/admin/bookings" not in html
     assert "Abmelden" in html
     assert 'name="csrf_token"' in html
 
 
 def test_admin_nav_hidden_on_public_day_when_anonymous(client):
     html = client.get("/day/2026-12-14").get_data(as_text=True)
-    assert "/admin/bookings" not in html
+    assert "/admin/series" not in html
     assert "Abmelden" not in html
 
 
 def test_admin_nav_kept_on_week_and_month_when_authenticated(client):
     _login(client)
-    assert "/admin/bookings" in client.get("/week/2026-12-14").get_data(as_text=True)
-    assert "/admin/bookings" in client.get("/month/2026-12").get_data(as_text=True)
+    assert "/admin/series" in client.get("/week/2026-12-14").get_data(as_text=True)
+    assert "/admin/series" in client.get("/month/2026-12").get_data(as_text=True)
+
+
+def test_admin_bookings_nav_lands_on_day_view(client):
+    _login(client)
+    html = client.get("/day/2026-12-14").get_data(as_text=True)
+    assert "/admin/bookings" not in html
+    assert '>Buchungen</a>' in html
+    assert re.search(r'href="/day/[0-9-]+"[^>]*>Buchungen</a>', html)
