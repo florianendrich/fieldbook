@@ -28,12 +28,16 @@
       <div class="week-day-head">
         <strong>{{ d | format_date('EEEE') }}</strong>
         <span class="muted">{{ d.strftime('%d.%m.') }}</span>
+        {% if is_admin %}
+        <a class="day-add" href="{{ url_for('admin_booking_new', date=d.isoformat()) }}"
+           title="Neue Buchung am {{ d.isoformat() }}">+</a>
+        {% endif %}
       </div>
       {% for b in by_day[d] %}
-        <a href="{{ url_for('booking_detail', booking_id=b.id) }}"
-           class="booking-pill"
+        <a href="{% if is_admin %}{{ url_for('admin_booking_edit', booking_id=b.id) }}{% else %}{{ url_for('booking_detail', booking_id=b.id) }}{% endif %}"
+           class="booking-pill{% if is_admin and not b.show_public %} booking-pill-private{% endif %}"
            style="background: {{ b.type_color or '#15803d' }};">
-          {{ b.start_time.strftime('%H:%M') }} {{ b.type_name }}
+          {{ b.start_time.strftime('%H:%M') }} {{ b.type_name }}{% if is_admin and not b.show_public %} 🔒{% endif %}
         </a>
       {% endfor %}
     </div>

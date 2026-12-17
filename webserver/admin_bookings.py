@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime, timedelta
 
 from flask import flash, redirect, render_template, request, url_for
 from flask_login import login_required
@@ -15,8 +15,10 @@ from service.errors import ServiceError
 from webserver import app
 from webserver.forms import BookingForm
 
+DEFAULT_DURATION = timedelta(minutes=90)
 
-def _booking_form(booking=None, date_str=None):
+
+def _booking_form(booking=None, date_str=None, resource_id=None, start_str=None):
     form = BookingForm()
     resources = [r for r in resource_controller.list_all() if r.active]
     form.resource_id.choices = [(r.id, r.name) for r in resources]
@@ -41,8 +43,23 @@ def _booking_form(booking=None, date_str=None):
             form.internal_note.data = booking.internal_note
             form.public_note.data = booking.public_note
             form.show_public.data = booking.show_public
-        elif date_str:
-            form.date.data = date.fromisoformat(date_str)
+        else:
+            if date_str:
+                form.date.data = date.fromisoformat(date_str)
+            if resource_id is not None:
+                form.resource_id.data = resource_id
+                divisions = next(
+                    (r.divisions for r in resources if r.id == resource_id), "quarters"
+                )
+                form.areas.data = areas.option_by_mask(divisions, areas.WHOLE)
+            if start_str:
+                try:
+                    start = datetime.strptime(start_str, "%H:%M").time()
+                    end = (datetime.combine(date.today(), start) + DEFAULT_DURATION).time()
+                    form.start_time.data = start
+                    form.end_time.data = end
+                except ValueError:
+                    pass
     form.areas.data = form.areas.data or []
     return form, {str(r.id): r.divisions for r in resources}
 
@@ -72,12 +89,17 @@ def admin_bookings():
 @app.route("/admin/bookings/new", methods=["GET", "POST"])
 @login_required
 def admin_booking_new():
-    form, resource_divisions = _booking_form(date_str=request.args.get("date"))
+    back_url = request.referrer or url_for("admin_bookings")
+    form, resource_divisions = _booking_form(
+        date_str=request.args.get("date"),
+        resource_id=request.args.get("resource_id", type=int),
+        start_str=request.args.get("start"),
+    )
     if form.validate_on_submit():
         try:
             booking_controller.create(_booking_data(form))
             flash("Buchung gespeichert.", "success")
-            return redirect(url_for("admin_bookings", date=form.date.data.isoformat()))
+            return redirect(url_for("day", date_str=form.date.data.isoformat()))
         except ServiceError as e:
             flash(str(e), "danger")
     return render_template(
@@ -85,6 +107,8 @@ def admin_booking_new():
         form=form,
         resource_divisions=resource_divisions,
         title="Neue Buchung",
+        back_url=back_url,
+        booking_id=None,
     )
 
 
@@ -92,12 +116,13 @@ def admin_booking_new():
 @login_required
 def admin_booking_edit(booking_id):
     booking = booking_controller.get(booking_id)
+    back_url = request.referrer or url_for("admin_bookings")
     form, resource_divisions = _booking_form(booking=booking)
     if form.validate_on_submit():
         try:
             booking_controller.update(booking_id, _booking_data(form))
             flash("Buchung gespeichert.", "success")
-            return redirect(url_for("admin_bookings", date=form.date.data.isoformat()))
+            return redirect(url_for("day", date_str=form.date.data.isoformat()))
         except ServiceError as e:
             flash(str(e), "danger")
     return render_template(
@@ -105,6 +130,8 @@ def admin_booking_edit(booking_id):
         form=form,
         resource_divisions=resource_divisions,
         title="Buchung bearbeiten",
+        back_url=back_url,
+        booking_id=booking_id,
     )
 
 
@@ -112,11 +139,18 @@ def admin_booking_edit(booking_id):
 @login_required
 def admin_booking_delete(booking_id):
     try:
-        booking_controller.delete(booking_id)
-        flash("Buchung gelöscht.", "success")
+        booking = booking_controller.get(booking_id)
+        if booking.series_id is not None:
+            # A series occurrence is owned by the series; skip it instead of
+            # hard-deleting so the slot is freed but the link stays intact.
+            booking_controller.cancel(booking_id)
+            flash("Buchung ausgelassen (Slot freigegeben).", "success")
+        else:
+            booking_controller.delete(booking_id)
+            flash("Buchung gelöscht.", "success")
     except ServiceError as e:
         flash(str(e), "danger")
-    return redirect(url_for("admin_bookings"))
+    return redirect(request.referrer or url_for("admin_bookings"))
 
 
 @app.route("/admin/bookings/<int:booking_id>/cancel", methods=["POST"])

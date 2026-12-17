@@ -35,7 +35,12 @@
         {% for label in lane_labels[r.id] %}<span class="day-lane-label">{{ label }}</span>{% endfor %}
       </div>
 
-      <div class="day-body" style="height: {{ grid.total_minutes }}px;">
+      <div class="day-body{% if is_admin %} day-body-admin{% endif %}"
+           {% if is_admin %}data-date="{{ day.isoformat() }}" data-resource-id="{{ r.id }}"
+           data-start-minutes="{{ grid.start_minutes }}" data-total-minutes="{{ grid.total_minutes }}"
+           data-grid-minutes="{{ grid.grid_minutes }}"
+           data-new-url="{{ url_for('admin_booking_new') }}"{% endif %}
+           style="height: {{ grid.total_minutes }}px;">
         <div class="day-gutter">
           {% for h in grid.hours %}<span class="day-hour-label" style="top: {{ h.top_px }}px">{{ h.label }}</span>{% endfor %}
         </div>
@@ -48,11 +53,11 @@
 
         {% for block in blocks_by_resource[r.id] %}
           {% set b = block.booking %}
-          <a href="{{ url_for('booking_detail', booking_id=b.id) }}"
-             class="timeline-block"
+          <a href="{% if is_admin %}{{ url_for('admin_booking_edit', booking_id=b.id) }}{% else %}{{ url_for('booking_detail', booking_id=b.id) }}{% endif %}"
+             class="timeline-block{% if is_admin and not b.show_public %} timeline-block-private{% endif %}"
              style="left:{{ '%.2f'|format(block.left_pct) }}%; width:{{ '%.2f'|format(block.width_pct) }}%; top:{{ '%.2f'|format(block.top_pct) }}%; height:{{ '%.2f'|format(block.height_pct) }}%; background:{{ b.type_color or '#15803d' }};"
-             title="{{ b.start_time.strftime('%H:%M') }}–{{ b.end_time.strftime('%H:%M') }} · {{ b.type_name }}{% if b.booker_name %} · {{ b.booker_name }}{% endif %}">
-            <span class="block-text">{{ b.start_time.strftime('%H:%M') }} {{ b.type_name }}</span>
+             title="{{ b.start_time.strftime('%H:%M') }}–{{ b.end_time.strftime('%H:%M') }} · {{ b.type_name }}{% if b.booker_name %} · {{ b.booker_name }}{% endif %}{% if is_admin and not b.show_public %} · nicht öffentlich{% endif %}">
+            <span class="block-text">{{ b.start_time.strftime('%H:%M') }} {{ b.type_name }}{% if is_admin and not b.show_public %} 🔒{% endif %}</span>
           </a>
         {% endfor %}
       </div>
@@ -61,4 +66,51 @@
     <div class="card"><p class="muted" style="margin:0;">{{ _('Keine aktiven Ressourcen angelegt.') }}</p></div>
   {% endfor %}
 </div>
+
+{% if is_admin %}
+<script>
+(function () {
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  document.querySelectorAll('.day-body-admin').forEach(function (body) {
+    var indicator = document.createElement('div');
+    indicator.className = 'day-add-indicator';
+    indicator.textContent = '+';
+    body.appendChild(indicator);
+
+    function snapMinutes(offsetY) {
+      var start = parseInt(body.dataset.startMinutes, 10);
+      var total = parseInt(body.dataset.totalMinutes, 10);
+      var grid = parseInt(body.dataset.gridMinutes, 10);
+      var rect = body.getBoundingClientRect();
+      var minute = start + Math.round((offsetY / rect.height) * total);
+      var snapped = Math.round(minute / grid) * grid;
+      return Math.min(Math.max(snapped, start), start + total);
+    }
+
+    body.addEventListener('mousemove', function (e) {
+      if (e.target.closest('.timeline-block')) { indicator.style.display = 'none'; return; }
+      var minute = snapMinutes(e.clientY - body.getBoundingClientRect().top);
+      indicator.style.top = (minute - parseInt(body.dataset.startMinutes, 10)) + 'px';
+      indicator.style.display = 'flex';
+    });
+
+    body.addEventListener('mouseleave', function () {
+      indicator.style.display = 'none';
+    });
+
+    body.addEventListener('click', function (e) {
+      if (e.target.closest('.timeline-block')) return;
+      var minute = snapMinutes(e.clientY - body.getBoundingClientRect().top);
+      var hh = Math.floor(minute / 60), mm = minute % 60;
+      var url = body.dataset.newUrl +
+        '?date=' + body.dataset.date +
+        '&resource_id=' + body.dataset.resourceId +
+        '&start=' + pad(hh) + ':' + pad(mm);
+      window.location.href = url;
+    });
+  });
+})();
+</script>
+{% endif %}
 {% endblock %}

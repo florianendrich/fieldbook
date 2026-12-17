@@ -25,7 +25,12 @@ def to_print(booking, settings, internal=False):
     )
 
 
-def to_public(booking, settings):
+def to_public(booking, settings, internal=False):
+    """Projection for the calendar views.
+
+    `internal` (admin) adds the internal note and always exposes `show_public`
+    so the UI can mark private bookings. Public views never see either.
+    """
     return SimpleNamespace(
         id=booking.id,
         resource_id=booking.resource_id,
@@ -41,7 +46,9 @@ def to_public(booking, settings):
         public_note=booking.public_note,
         resource_name=booking.resource.name if booking.resource else None,
         booker_name=booking.booker.name
-        if booking.booker and settings.public_show_booker
+        if booking.booker and (internal or settings.public_show_booker)
         else None,
-        size=booking.size if settings.public_show_size else None,
+        size=booking.size if internal or settings.public_show_size else None,
+        show_public=booking.show_public,
+        internal_note=booking.internal_note if internal else None,
     )

@@ -2,6 +2,7 @@ import calendar
 from datetime import date, time, timedelta
 
 from flask import abort, redirect, render_template, request, url_for
+from flask_login import current_user
 
 from controller import (
     booker_controller,
@@ -28,17 +29,21 @@ def _filter_args():
     )
 
 
-def _public_bookings(bookings, settings, booker_id=None, type_id=None):
+def _visible_bookings(bookings, settings, booker_id=None, type_id=None, internal=False):
     result = []
     for b in bookings:
-        if not b.show_public:
+        if not internal and not b.show_public:
             continue
         if booker_id is not None and b.booker_id != booker_id:
             continue
         if type_id is not None and b.type_id != type_id:
             continue
-        result.append(public_queries.to_public(b, settings))
+        result.append(public_queries.to_public(b, settings, internal=internal))
     return result
+
+
+def _is_admin():
+    return current_user.is_authenticated
 
 
 def _filter_context():
@@ -88,7 +93,13 @@ def _grid(day_start, day_end, grid_minutes) -> dict:
                 minors.append(m - start_m)
             m += step
 
-    return {"hours": hours, "minors": minors, "total_minutes": total}
+    return {
+        "hours": hours,
+        "minors": minors,
+        "total_minutes": total,
+        "start_minutes": start_m,
+        "grid_minutes": max(1, grid_minutes),
+    }
 
 
 @app.route("/")
@@ -101,9 +112,10 @@ def day(date_str):
     the_day = _parse_date(date_str)
     settings = settings_controller.get()
     bookers, types, booker_id, type_id = _filter_context()
+    is_admin = _is_admin()
 
     bookings = booking_controller.list_for_date(the_day)
-    public = _public_bookings(bookings, settings, booker_id, type_id)
+    visible = _visible_bookings(bookings, settings, booker_id, type_id, internal=is_admin)
 
     resources = [r for r in resource_controller.list_all() if r.active]
     day_start, day_end = _day_range(bookings, settings.grid_minutes)
@@ -111,7 +123,7 @@ def day(date_str):
 
     blocks_by_resource = {
         r.id: day_layout.build_blocks(
-            [p for p in public if p.resource_id == r.id],
+            [p for p in visible if p.resource_id == r.id],
             day_start,
             day_end,
             r.divisions,
@@ -135,6 +147,7 @@ def day(date_str):
         types=types,
         booker_id=booker_id,
         type_id=type_id,
+        is_admin=is_admin,
     )
 
 
@@ -144,11 +157,14 @@ def week(date_str):
     monday = the_day - timedelta(days=the_day.weekday())
     settings = settings_controller.get()
     bookers, types, booker_id, type_id = _filter_context()
+    is_admin = _is_admin()
 
     days = [monday + timedelta(days=i) for i in range(7)]
     bookings = booking_controller.list_between(monday, monday + timedelta(days=6))
     by_day = {
-        d: _public_bookings([b for b in bookings if b.date == d], settings, booker_id, type_id)
+        d: _visible_bookings(
+            [b for b in bookings if b.date == d], settings, booker_id, type_id, internal=is_admin
+        )
         for d in days
     }
     return render_template(
@@ -164,6 +180,7 @@ def week(date_str):
         types=types,
         booker_id=booker_id,
         type_id=type_id,
+        is_admin=is_admin,
     )
 
 
@@ -204,6 +221,7 @@ def month(date_str):
 
     settings = settings_controller.get()
     bookers, types, booker_id, type_id = _filter_context()
+    is_admin = _is_admin()
 
     weeks = _month_weeks(first)
     grid_start = weeks[0][0]
@@ -213,8 +231,12 @@ def month(date_str):
     by_day = {}
     for week in weeks:
         for d in week:
-            by_day[d] = _public_bookings(
-                [b for b in bookings if b.date == d], settings, booker_id, type_id
+            by_day[d] = _visible_bookings(
+                [b for b in bookings if b.date == d],
+                settings,
+                booker_id,
+                type_id,
+                internal=is_admin,
             )
 
     return render_template(
@@ -230,6 +252,7 @@ def month(date_str):
         types=types,
         booker_id=booker_id,
         type_id=type_id,
+        is_admin=is_admin,
     )
 
 
