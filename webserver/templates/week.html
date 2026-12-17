@@ -30,7 +30,7 @@
         <span class="muted">{{ d.strftime('%d.%m.') }}</span>
         {% if is_admin %}
         <a class="day-add" href="{{ url_for('admin_booking_new', date=d.isoformat()) }}"
-           title="Neue Buchung am {{ d.isoformat() }}">+</a>
+           title="Neue Buchung am {{ d.isoformat() }}" aria-label="Neue Buchung am {{ d.isoformat() }}"></a>
         {% endif %}
       </div>
       {% for b in by_day[d] %}

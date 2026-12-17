@@ -35,7 +35,7 @@
             <a class="day-num" href="{{ url_for('day', date_str=d.isoformat()) }}">{{ d.day }}</a>
             {% if is_admin %}
             <a class="day-add" href="{{ url_for('admin_booking_new', date=d.isoformat()) }}"
-               title="Neue Buchung am {{ d.isoformat() }}">+</a>
+               title="Neue Buchung am {{ d.isoformat() }}" aria-label="Neue Buchung am {{ d.isoformat() }}"></a>
             {% endif %}
             {% for b in by_day[d] %}
               <a href="{% if is_admin %}{{ url_for('admin_booking_edit', booking_id=b.id) }}{% else %}{{ url_for('booking_detail', booking_id=b.id) }}{% endif %}"

@@ -84,7 +84,6 @@
 
     var plus = document.createElement('div');
     plus.className = 'day-add-indicator';
-    plus.textContent = '+';
     body.appendChild(plus);
 
     function snapMinutes(offsetY) {
@@ -97,11 +96,47 @@
       return Math.min(Math.max(snapped, start), start + total);
     }
 
+    function freeCenterPct(minute) {
+      var start = parseInt(body.dataset.startMinutes, 10);
+      var total = parseInt(body.dataset.totalMinutes, 10);
+      var segments = [[0, 100]];
+      body.querySelectorAll('.timeline-block').forEach(function (block) {
+        var topPct = parseFloat(block.style.top) || 0;
+        var heightPct = parseFloat(block.style.height) || 0;
+        var blockStart = start + topPct / 100 * total;
+        var blockEnd = start + (topPct + heightPct) / 100 * total;
+        if (minute < blockStart - 0.5 || minute >= blockEnd - 0.5) return;
+        var leftPct = parseFloat(block.style.left) || 0;
+        var widthPct = parseFloat(block.style.width) || 0;
+        var a = leftPct;
+        var b = leftPct + widthPct;
+        var next = [];
+        segments.forEach(function (seg) {
+          if (b <= seg[0] || a >= seg[1]) {
+            next.push(seg);
+          } else {
+            if (a > seg[0]) next.push([seg[0], a]);
+            if (b < seg[1]) next.push([b, seg[1]]);
+          }
+        });
+        segments = next;
+      });
+      if (!segments.length) return null;
+      var best = segments[0];
+      for (var i = 1; i < segments.length; i++) {
+        if (segments[i][1] - segments[i][0] > best[1] - best[0]) best = segments[i];
+      }
+      return (best[0] + best[1]) / 2;
+    }
+
     function showAt(offsetY) {
       var minute = snapMinutes(offsetY);
+      var center = freeCenterPct(minute);
+      if (center === null) { hide(); return; }
       var top = (minute - parseInt(body.dataset.startMinutes, 10)) + 'px';
       line.style.top = top;
       plus.style.top = top;
+      plus.style.left = center + '%';
       line.style.display = 'block';
       plus.style.display = 'flex';
     }
