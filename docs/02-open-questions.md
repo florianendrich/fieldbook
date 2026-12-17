@@ -50,6 +50,26 @@
   booking). **Publicly viewable by default** — `show_public` defaults to **true** for all bookings.
 - Blocked times are part of the same model (block types, color-coded by reason via types).
 
+## 8. Resource divisions (added after plan)
+- Each resource has a `divisions` setting: **quarters** (4 lanes, any subset of Q1-Q4),
+  **halves** (2 lanes: H1, H2, or both = whole), or **none** (whole field only).
+- The area bitmask is unchanged; `divisions` restricts which masks are valid and how many visual
+  lanes the day view renders.
+- Area selection in the booking/series forms is a **checkbox picker** (with quick-select buttons
+  for whole/halves) instead of a shift-click multi-select.
+
+## 9. Shared calendar + admin affordances (added after plan)
+- **One view for all**: day/week/month are shared between public and admin. Admins get extra
+  affordances on the same pages rather than a separate admin calendar.
+- Day view is a **scheduler grid**: vertical time raster (hour gridlines + labels, `grid_minutes`
+  minor ticks; 1px = 1 minute), resources as cards, area lanes per `divisions`.
+- Admins see private bookings (lock icon + dashed border) and their blocks link to the edit form.
+- **"+" create**: day view hover shows a "+" at the clicked time slot (90 min default, whole
+  field); week/month show a "+" per day.
+- Deleting a **series occurrence** skips it (recurrence_status=cancelled) instead of hard-deleting
+  the row; standalone bookings still hard-delete.
+- Week/month remain **pill-based** (no time axis) for now; a per-resource column split is deferred.
+
 ## Judgment calls made (verify)
 - `bookings.show_public` default **`true`** (public-by-default). ✅ confirmed.
 - `title` optional, pre-filled from selected booker's name; contact data on a booking → stored as

@@ -29,10 +29,9 @@ halls, …) are add/remove entities, so the tool can host any club, not just one
   from cache; CLI/refresh (+ optional cron) keeps it fresh. Source down → app still works.
 
 ## .35 VM state (10.9.11.35 "fieldbook")
-- Clean Debian 13, Python 3.13.5, git + nginx installed, 27 GB free disk, **715 MB RAM**.
-- `/var/www` empty (old cockpit removed), nginx has no active sites.
-- **DNS is broken** (empty `/etc/resolv.conf` — same gotcha as nanoCRM). Must fix before
-  `pip install` or holiday fetch works.
+- Debian 13 (Trixie), Python 3.13.5, **715 MB RAM**, 39 GB disk (rebuilt 2026-12-17).
+- `/var/www/fieldbook` is the app root; nginx has no active sites.
+- DNS via `dhcpcd` (`/etc/resolv.conf` → `nameserver 8.8.8.8`).
 
 ## Seed / demo data
 Dev/demo seed uses **FV Thüngersheim**: club name "FV Thüngersheim", `color_primary=#15803d`,
@@ -43,7 +42,10 @@ Dev/demo seed uses **FV Thüngersheim**: club name "FV Thüngersheim", `color_pr
 ### resources
 Fields and (later) halls/changing rooms — generic, add/remove via admin.
 - `id`, `name`, `kind` (`field` | `hall`, default `field`), `size` (free text, e.g. "105 × 68 m"),
-  `active`, `sort_order`
+  `divisions` (`quarters` | `halves` | `none`, default `quarters`), `active`, `sort_order`
+- `divisions` controls how the resource is split on the day view and which area masks are valid:
+  `quarters` = 4 lanes (any subset of Q1-Q4), `halves` = 2 lanes (H1, H2, or both = whole),
+  `none` = 1 lane (whole field only).
 
 ### booking_types
 Admin-editable; each type has a name + color. A type can be a **block type** (`is_block`).
@@ -107,6 +109,9 @@ Areas are a **bitmask over the 4 quarters**:
 - `Q1=1, Q2=2, Q3=4, Q4=8` · Whole = `15` · Half 1 = `3` (Q1+Q2) · Half 2 = `12` (Q3+Q4)
 - Mixing = bitwise OR, e.g. Half 2 + Q1 = `12|1 = 13`
 
+A resource's `divisions` setting restricts which masks are valid (see resources above), and
+maps the mask onto visual **lanes** on the day view (quarters=4, halves=2, none=1).
+
 **Conflict** iff (same resource) AND (same date) AND (times overlap) AND
 (`mask_a & mask_b != 0`). Pure function, exhaustively unit-tested. Overlap is enforced in the
 service layer (SQLite has no exclusion constraints). **Blocks are just bookings**, so the same
@@ -124,11 +129,15 @@ flagging holidays-to-skip and conflicts before anything is written. Multi-day sc
 = create two series.
 
 ## Pages
-- **Public (no login)**: day view (mobile-first: resources as rows, time grid as columns,
-  bookings as colored blocks) + week view + month view (stacked day views). Click for detail
+- **Public (no login)**: day view (scheduler grid: vertical time raster with hour lines + labels
+  and `grid_minutes` minor ticks; each resource is a card split into area lanes per its
+  `divisions`; bookings as colored blocks) + week view + month view. Click a block for detail
   (time, field, area, type + color, booker name, public note — only if `show_public`).
   **Public filter**: by booker and/or type and/or date (reduced field set).
-- **Private (login)**: booking CRUD (single + series with preview), resource CRUD, type CRUD,
+- **Private (login)**: same day/week/month views with admin affordances — blocks link to the
+  edit form, private bookings are visible (lock icon + dashed border), day view shows a hover
+  "+" to create a booking at the clicked time (90 min default, whole field), and week/month show
+  a "+" per day. Plus booking CRUD (single + series with preview), resource CRUD, type CRUD,
   booker/contact CRUD, block management, settings, holiday cache refresh, print export.
   **Private filter**: booker, contact, type, date range, status.
 - **Public visibility** (server-side guarantee, incl. exports) is **configurable** via the
