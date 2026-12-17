@@ -3,6 +3,7 @@ import datetime
 import pytest
 
 from database import database_controller
+from database.models.booker import Booker
 from database.models.booking import Booking
 from database.models.booking_series import BookingSeries
 from database.models.booking_type import BookingType
@@ -34,7 +35,7 @@ def _seed(resource_divisions="quarters"):
     return resource, btype
 
 
-def _add_booking(resource, btype, show_public=True, series_id=None):
+def _add_booking(resource, btype, show_public=True, series_id=None, booker_id=None):
     session = database_controller.session
     booking = Booking(
         resource_id=resource.id,
@@ -46,6 +47,7 @@ def _add_booking(resource, btype, show_public=True, series_id=None):
         show_public=show_public,
         internal_note="GEHEIM-INTERN",
         series_id=series_id,
+        booker_id=booker_id,
     )
     session.add(booking)
     session.commit()
@@ -81,6 +83,20 @@ def test_public_day_has_no_create_affordance(client):
     html = client.get(f"/day/{D.isoformat()}").get_data(as_text=True)
     assert "day-body-admin" not in html
     assert "data-new-url" not in html
+
+
+def test_admin_day_block_shows_booker(client):
+    resource, btype = _seed()
+    session = database_controller.session
+    booker = Booker(name="1. Mannschaft")
+    session.add(booker)
+    session.flush()
+    _add_booking(resource, btype, booker_id=booker.id)
+
+    _login(client)
+    html = client.get(f"/day/{D.isoformat()}").get_data(as_text=True)
+    assert "block-sub" in html
+    assert "1. Mannschaft" in html
 
 
 def test_new_booking_prefills_resource_date_start(client):

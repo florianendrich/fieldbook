@@ -56,8 +56,13 @@
           <a href="{% if is_admin %}{{ url_for('admin_booking_edit', booking_id=b.id) }}{% else %}{{ url_for('booking_detail', booking_id=b.id) }}{% endif %}"
              class="timeline-block{% if is_admin and not b.show_public %} timeline-block-private{% endif %}"
              style="left:{{ '%.2f'|format(block.left_pct) }}%; width:{{ '%.2f'|format(block.width_pct) }}%; top:{{ '%.2f'|format(block.top_pct) }}%; height:{{ '%.2f'|format(block.height_pct) }}%; background:{{ b.type_color or '#15803d' }};"
-             title="{{ b.start_time.strftime('%H:%M') }}–{{ b.end_time.strftime('%H:%M') }} · {{ b.type_name }}{% if b.booker_name %} · {{ b.booker_name }}{% endif %}{% if is_admin and not b.show_public %} · nicht öffentlich{% endif %}">
-            <span class="block-text">{{ b.start_time.strftime('%H:%M') }} {{ b.type_name }}{% if is_admin and not b.show_public %} 🔒{% endif %}</span>
+             title="{{ b.start_time.strftime('%H:%M') }}–{{ b.end_time.strftime('%H:%M') }} · {{ b.type_name }}{% if b.title %} · {{ b.title }}{% endif %}{% if b.booker_name %} · {{ b.booker_name }}{% endif %} · {{ b.areas_mask | area_label }}{% if is_admin and not b.show_public %} · nicht öffentlich{% endif %}">
+            <span class="block-text">
+              <span class="block-line">{{ b.start_time.strftime('%H:%M') }}{% if is_admin %}–{{ b.end_time.strftime('%H:%M') }}{% endif %} {{ b.type_name }}{% if is_admin and not b.show_public %} 🔒{% endif %}</span>
+              {% if is_admin and (b.booker_name or b.title) %}
+              <span class="block-sub">{{ b.booker_name or '' }}{% if b.booker_name and b.title %} · {% endif %}{{ b.title or '' }}</span>
+              {% endif %}
+            </span>
           </a>
         {% endfor %}
       </div>
@@ -73,10 +78,14 @@
   function pad(n) { return String(n).padStart(2, '0'); }
 
   document.querySelectorAll('.day-body-admin').forEach(function (body) {
-    var indicator = document.createElement('div');
-    indicator.className = 'day-add-indicator';
-    indicator.textContent = '+';
-    body.appendChild(indicator);
+    var line = document.createElement('div');
+    line.className = 'day-add-line';
+    body.appendChild(line);
+
+    var plus = document.createElement('div');
+    plus.className = 'day-add-indicator';
+    plus.textContent = '+';
+    body.appendChild(plus);
 
     function snapMinutes(offsetY) {
       var start = parseInt(body.dataset.startMinutes, 10);
@@ -88,16 +97,26 @@
       return Math.min(Math.max(snapped, start), start + total);
     }
 
+    function showAt(offsetY) {
+      var minute = snapMinutes(offsetY);
+      var top = (minute - parseInt(body.dataset.startMinutes, 10)) + 'px';
+      line.style.top = top;
+      plus.style.top = top;
+      line.style.display = 'block';
+      plus.style.display = 'flex';
+    }
+
+    function hide() {
+      line.style.display = 'none';
+      plus.style.display = 'none';
+    }
+
     body.addEventListener('mousemove', function (e) {
-      if (e.target.closest('.timeline-block')) { indicator.style.display = 'none'; return; }
-      var minute = snapMinutes(e.clientY - body.getBoundingClientRect().top);
-      indicator.style.top = (minute - parseInt(body.dataset.startMinutes, 10)) + 'px';
-      indicator.style.display = 'flex';
+      if (e.target.closest('.timeline-block')) { hide(); return; }
+      showAt(e.clientY - body.getBoundingClientRect().top);
     });
 
-    body.addEventListener('mouseleave', function () {
-      indicator.style.display = 'none';
-    });
+    body.addEventListener('mouseleave', hide);
 
     body.addEventListener('click', function (e) {
       if (e.target.closest('.timeline-block')) return;
