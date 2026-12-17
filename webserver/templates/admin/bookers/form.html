@@ -10,7 +10,22 @@
     {{ render_field(form.kind) }}
     {{ render_field(form.size) }}
     {{ render_field(form.notes) }}
-    {{ render_field(form.contacts) }}
+    <div class="field">
+      {{ form.contacts.label }}
+      {% if form.contacts.choices %}
+      <div class="checkbox-group">
+        {% for value, label in form.contacts.choices %}
+          <label class="area-check">
+            <input type="checkbox" name="contacts" value="{{ value }}"{% if value in (form.contacts.data or []) %} checked{% endif %}>
+            {{ label }}
+          </label>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted" style="margin:0;">Noch keine Kontakte angelegt.</p>
+      {% endif %}
+      {% for error in form.contacts.errors %}<div class="error">{{ error }}</div>{% endfor %}
+    </div>
     {{ render_field(form.active) }}
     <div class="form-actions">
       <button type="submit" class="btn btn-primary">Speichern</button>

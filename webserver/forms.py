@@ -38,7 +38,7 @@ class BookingTypeForm(FlaskForm):
 class BookerForm(FlaskForm):
     name = StringField("Name", validators=[DataRequired()])
     kind = SelectField("Art", choices=BOOKER_KIND_CHOICES, default="team")
-    size = IntegerField("Größe (Personen)", validators=[Optional()])
+    size = IntegerField("Personen", validators=[Optional()])
     notes = TextAreaField("Notizen", validators=[Optional()])
     active = BooleanField("Aktiv", default=True)
     contacts = SelectMultipleField("Kontakte", coerce=int, validators=[Optional()])
@@ -61,7 +61,7 @@ class SettingsForm(FlaskForm):
     public_show_contact_name = BooleanField("Kontaktname öffentlich anzeigen")
     public_show_contact_phone = BooleanField("Telefon öffentlich anzeigen")
     public_show_contact_email = BooleanField("E-Mail öffentlich anzeigen")
-    public_show_size = BooleanField("Größe öffentlich anzeigen")
+    public_show_size = BooleanField("Personen öffentlich anzeigen")
 
 
 def optional_int(value):
@@ -98,7 +98,7 @@ class BookingForm(FlaskForm):
     title = StringField("Titel", validators=[Optional()])
     booker_id = SelectField("Bucher", coerce=optional_int, validators=[Optional()])
     contact_id = SelectField("Kontakt", coerce=optional_int, validators=[Optional()])
-    size = IntegerField("Größe", validators=[Optional()])
+    size = IntegerField("Personen", validators=[Optional()])
     internal_note = TextAreaField("Interne Notiz", validators=[Optional()])
     public_note = TextAreaField("Öffentliche Notiz", validators=[Optional()])
     show_public = BooleanField("Öffentlich sichtbar", default=True)
@@ -145,7 +145,7 @@ class BookingSeriesForm(FlaskForm):
     title = StringField("Titel", validators=[Optional()])
     booker_id = SelectField("Bucher", coerce=optional_int, validators=[Optional()])
     contact_id = SelectField("Kontakt", coerce=optional_int, validators=[Optional()])
-    size = IntegerField("Größe", validators=[Optional()])
+    size = IntegerField("Personen", validators=[Optional()])
     internal_note = TextAreaField("Interne Notiz", validators=[Optional()])
     public_note = TextAreaField("Öffentliche Notiz", validators=[Optional()])
     show_public = BooleanField("Öffentlich sichtbar", default=True)

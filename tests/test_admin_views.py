@@ -3,6 +3,7 @@ import re
 import pytest
 
 from database import database_controller
+from database.models.contact import Contact
 from service import auth_service
 
 PASSWORD = "secret1234"
@@ -55,6 +56,18 @@ def test_boolean_fields_render_as_checkboxes(client):
         html = client.get(path).get_data(as_text=True)
         assert 'type="checkbox"' in html
         assert 'type="None"' not in html
+
+
+def test_booker_form_renders_contacts_as_checkboxes(client):
+    _login(client)
+    session = database_controller.session
+    session.add_all([Contact(name="Max"), Contact(name="Anna")])
+    session.commit()
+
+    html = client.get("/admin/bookers/new").get_data(as_text=True)
+    assert html.count('type="checkbox" name="contacts"') == 2
+    assert "Max" in html
+    assert "Anna" in html
 
 
 def test_admin_nav_shown_on_public_day_when_authenticated(client):
