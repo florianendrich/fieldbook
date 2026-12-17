@@ -12,8 +12,8 @@
                aria-label="{{ _('Datum wählen') }}">
       </div>
       <nav class="view-tabs">
-        <a href="{{ url_for('day', date_str=monday.isoformat()) }}">{{ _('Tag') }}</a>
-        <a href="{{ url_for('week', date_str=monday.isoformat()) }}" class="is-active">{{ _('Woche') }}</a>
+        <a href="{{ url_for('day', date_str=day.isoformat()) }}">{{ _('Tag') }}</a>
+        <a href="{{ url_for('week', date_str=day.isoformat()) }}" class="is-active">{{ _('Woche') }}</a>
         <a href="{{ url_for('month', date_str=day.isoformat()) }}">{{ _('Monat') }}</a>
       </nav>
     </div>
