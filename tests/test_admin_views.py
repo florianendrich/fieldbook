@@ -58,14 +58,16 @@ def test_boolean_fields_render_as_checkboxes(client):
         assert 'type="None"' not in html
 
 
-def test_booker_form_renders_contacts_as_checkboxes(client):
+def test_booker_form_renders_contacts_multiselect(client):
     _login(client)
     session = database_controller.session
     session.add_all([Contact(name="Max"), Contact(name="Anna")])
     session.commit()
 
     html = client.get("/admin/bookers/new").get_data(as_text=True)
-    assert html.count('type="checkbox" name="contacts"') == 2
+    assert 'class="multi-select"' in html
+    assert 'name="contacts"' in html
+    assert 'type="checkbox" name="contacts"' not in html
     assert "Max" in html
     assert "Anna" in html
 
