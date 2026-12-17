@@ -34,12 +34,13 @@
 ## 6. Bookers & contacts
 - Entity is called **`booker`** (not "team"): internal squad / external club / other — one shared
   entity, with `kind` field. Teams are bookers.
-- A booking can exist **without** a booker; `title` is optional. If a booking carries contact data
-  (name/phone/email), it is stored as a `booker` (auto-create/reuse) — never free-floating — to
-  avoid duplicates.
-- **`contacts` is its own reusable entity** (name + phone + email), multiple per booker,
-  many-to-many with bookers.
-- **Size** lives on `booker`; pre-filled onto the booking when a booker is selected.
+- A booking can exist **without** a booker. With a booker, the booking **links live** to it
+  (`title` → booker name, `size`/"Personen" → booker size, `contacts` → booker contacts); without
+  a booker those fields are entered manually on the booking.
+- **`contacts` is its own reusable entity** (name + phone + email), many-to-many with bookers,
+  bookings and booking series.
+- **Size** lives on `booker`; read live onto the booking when a booker is selected (shown as
+  "Personen").
 - **Filtering** by booker/team or person: available **both** public and private, but public filter
   offers a reduced field set (booker/type/date — no contact phone).
 
@@ -60,24 +61,30 @@
 
 ## 9. Shared calendar + admin affordances (added after plan)
 - **One view for all**: day/week/month are shared between public and admin. Admins get extra
-  affordances on the same pages rather than a separate admin calendar.
-- Day view is a **scheduler grid**: vertical time raster (hour gridlines + labels, `grid_minutes`
-  minor ticks; 1px = 1 minute), resources as cards, area lanes per `divisions`.
-- Admins see private bookings (lock icon + dashed border) and their blocks link to the edit form.
-- **"+" create**: day view hover shows a "+" at the clicked time slot (90 min default, whole
-  field); week/month show a "+" per day.
+  affordances on the same pages rather than a separate admin calendar (no separate
+  `/admin/bookings` list — the nav links straight to the day view).
+- Day view is a **scheduler grid**: vertical time raster (hour gridlines + a time gutter with
+  hour labels, `grid_minutes` minor ticks; 1px = 1 minute), resources as cards, area lanes per
+  `divisions`.
+- Admins see private bookings (lock icon + dashed border); their blocks link to the edit form and
+  show time range, type, booker and title.
+- **"+" create**: day view hover shows a full-width insert line with a centered "+" over the
+  largest free area at the hovered time slot (90 min default, whole field); week/month show a
+  "+" per day.
 - Deleting a **series occurrence** skips it (recurrence_status=cancelled) instead of hard-deleting
   the row; standalone bookings still hard-delete.
 - Week/month remain **pill-based** (no time axis) for now; a per-resource column split is deferred.
 
 ## Judgment calls made (verify)
 - `bookings.show_public` default **`true`** (public-by-default). ✅ confirmed.
-- `title` optional, pre-filled from selected booker's name; contact data on a booking → stored as
-  a `booker` (auto-create/reuse by name) to avoid duplicates. ✅ confirmed.
+- `title` optional. With a booker the booking links live to it (title→booker name, size→booker
+  size, contacts→booker contacts); without a booker title/size/contacts are manual. ✅ confirmed.
 - Public visibility **configurable** via settings toggles (booker, contact name, phone, email,
-  size). `internal_note` always private, `public_note` always public. ✅ confirmed.
-- `booker.kind` = `team` | `club` | `other` (default `team`); selecting a booker pre-fills
-  `title` (booker name) + `size`. ✅ confirmed.
+  Personen). `internal_note` always private, `public_note` always public. Booking contacts are
+  internal-only (print). ✅ confirmed.
+- `booker.kind` = `team` | `club` | `other` (default `team`). ✅ confirmed.
+- Series `skip_holidays` skips **public** holidays only; school holidays are flagged "Ferien" but
+  not skipped. ✅ confirmed.
 - Seed booking types: Training, Externes Training, Spiel, Externes Spiel + Sperrung (block).
 - **Seed/demo data**: FV Thüngersheim — club name "FV Thüngersheim", colors `#15803d` /
   `#22c55e` (green).

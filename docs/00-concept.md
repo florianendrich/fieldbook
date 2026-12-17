@@ -66,28 +66,32 @@ Contact persons, reusable across bookers (a trainer can be contact for several t
 - `id`, `name`, `phone` (nullable), `email` (nullable), `notes`
 - Junction `booker_contacts` (many-to-many): a booker has multiple contacts; a contact can
   belong to many bookers.
+- Junction `booking_contacts` (many-to-many): a booking has multiple contacts.
+- Junction `booking_series_contacts` (many-to-many): a booking series has multiple contacts.
 
 ### bookings
 - `resource_id`, `areas_mask` (int), `date` (Date), `start_time`/`end_time` (Time, naive
   wall-clock), `type_id` (required; a block type ⇒ the booking is a block)
-- `title` (optional free-text label; pre-filled from the selected booker's name)
-- `booker_id` (nullable), `contact_id` (nullable, the responsible person for *this* booking),
-  `size` (nullable int, pre-filled from the selected booker's size)
+- `booker_id` (nullable) — when set, the booking **links live** to the booker: `title` → booker
+  name, `size` → booker size, `contacts` → booker contacts. The booking's own title/size/contacts
+  are cleared and only used when there is **no** booker.
+- `title` (optional free-text label, manual fallback only), `size` (nullable int, "Personen"),
+  `contacts` (many-to-many via `booking_contacts`, manual fallback only)
 - `internal_note`, `public_note`, `show_public` (**default true** — see public/private section)
 - `series_id` (nullable FK), `recurrence_status` (`active|edited|cancelled`)
 - **Required fields: only resource, date, start/end time, area, type.** Everything else optional.
-  **De-duplication rule:** contact data entered on a booking (name/phone/email) is stored as a
-  `booker` (auto-created or reused by name lookup), never as a free-floating string — so
-  bookers/contacts don't duplicate. A booking with no booker may still be created with just a
-  `title`.
+  Contacts are picked from the reusable `contacts` entity (never free-floating strings). A booking
+  with no booker may still be created with a `title`, `size` and/or `contacts`.
 
 ### booking_series
 Recurrence template.
 - `resource_id`, `areas_mask`, `type_id`, `weekday` (single, e.g. Tuesday),
   `start_date`, `end_date` (until), `start_time`, `end_time`,
   `interval` (**1 = weekly, 2 = bi-weekly, 3, 4**; default 1),
-  `title`, `booker_id`, `contact_id`, `size`,
+  `title`, `booker_id`, `contacts` (many-to-many via `booking_series_contacts`), `size`,
   `internal_note`, `public_note`, `show_public` (default true), `skip_holidays` (default true)
+- Same booker link rule as bookings: with a booker, title/size/contacts are read live; without a
+  booker they are stored on the series and copied onto each materialized occurrence.
 
 ### holidays (cache)
 - `date`, `name`, `kind` (`public|school`), `region`
@@ -98,8 +102,9 @@ Recurrence template.
   Logo upload deferred (not step 1).
 - **Public visibility (configurable)**: `public_show_booker` (true), `public_show_contact_name`
   (true), `public_show_contact_phone` (false), `public_show_contact_email` (false),
-  `public_show_size` (false). `internal_note` is **always** private; `public_note` is always
-  public (its purpose).
+  `public_show_size` (false; labeled "Personen"). `internal_note` is **always** private;
+  `public_note` is always public (its purpose). Booking contacts are only shown on the internal
+  print sheet (comma-separated names + phones), never on the public views.
 
 ### users
 - `email`, `password_hash` (identical to nanoCRM). Every logged-in user is admin; no roles.
@@ -121,11 +126,13 @@ clock order, never compute durations). Bookings never cross midnight.
 
 ## Recurring bookings
 **Materialized occurrences**: creating a series generates one `booking` row per occurrence
-(each matching weekday at `interval` 1–4, skipping holidays unless overridden). Per-occurrence
+(each matching weekday at `interval` 1–4, skipping **public** holidays unless overridden; school
+holidays are flagged as "Ferien" but **not** skipped). Per-occurrence
 edit/cancel is trivial; each occurrence is conflict-checked individually. Cancel → `recurrence_status=cancelled`
 (frees the area); edit → `edited`. **Skip a single occurrence** = cancel just that one (e.g.
 "Monday 18:00, but not tomorrow"). The save flow has a **preview step** listing every occurrence,
-flagging holidays-to-skip and conflicts before anything is written. Multi-day schedules (Di+Do)
+flagging public holidays-to-skip, school holidays ("Ferien") and conflicts before anything is
+written. Multi-day schedules (Di+Do)
 = create two series.
 
 ## Pages
@@ -142,8 +149,8 @@ flagging holidays-to-skip and conflicts before anything is written. Multi-day sc
   **Private filter**: booker, contact, type, date range, status.
 - **Public visibility** (server-side guarantee, incl. exports) is **configurable** via the
   settings toggles above. `internal_note` is always private; `public_note` always public.
-  Defaults: time, resource, area, type (name + color), `title`, booker + contact name are public;
-  contact phone/email and `size` stay private until enabled.
+  Defaults: time, resource, area, type (name + color), `title`, booker name are public;
+  contact details and `Personen` stay private until enabled.
 
 ## Print / PDF export
 Browser print-to-PDF (HTML + print CSS), "Öffentliche Version" + "Interne Version". Output should

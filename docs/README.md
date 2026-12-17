@@ -4,10 +4,12 @@ Docs for the soccer field booking system (replaces Excel). Separate from nanoCRM
 own users, no integration.
 
 ## Status
-✅ All 11 plan steps implemented, tested (100 pytest tests, ruff clean), and deployed to
+✅ All 11 plan steps implemented, tested (113 pytest tests, ruff clean), and deployed to
 `10.9.11.35` (single prod instance, gunicorn + systemd). Beyond the original plan: resource
 `divisions` (quarters/halves/none), checkbox area picker, day view as a real scheduler grid
-(time raster + area lanes), and admin affordances on the shared calendar views.
+(time gutter + area lanes + hover "+" insert), admin affordances on the shared calendar views,
+searchable contact multi-select, bookings/series link title/Personen/contacts live from a booker,
+and public-vs-school holiday distinction in the series preview.
 
 ## Quick start
 - **Public day view**: `http://10.9.11.35:5000/` (also `/week/<date>`, `/month/<YYYY-MM>`)
