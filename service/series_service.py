@@ -51,7 +51,14 @@ def preview_series(session, data):
     dates = occurrence_dates(
         data["start_date"], data["end_date"], data["weekday"], data.get("interval") or 1
     )
-    holidays = {h.date for h in session.scalars(select(Holiday)).all()}
+    public = {
+        h.date
+        for h in session.scalars(select(Holiday).where(Holiday.kind == "public")).all()
+    }
+    school = {
+        h.date
+        for h in session.scalars(select(Holiday).where(Holiday.kind == "school")).all()
+    }
     skip_holidays = bool(data.get("skip_holidays", True))
     candidate = _candidate(data)
 
@@ -62,8 +69,9 @@ def preview_series(session, data):
         result.append(
             {
                 "date": day,
-                "is_holiday": day in holidays,
-                "skip_holiday": skip_holidays and day in holidays,
+                "is_holiday": day in public,
+                "is_school_holiday": day in school,
+                "skip_holiday": skip_holidays and day in public,
                 "conflicts": conflicts,
             }
         )
@@ -77,13 +85,16 @@ def create_series(session, data):
     session.add(series)
     session.flush()
 
-    holidays = {h.date for h in session.scalars(select(Holiday)).all()}
+    public = {
+        h.date
+        for h in session.scalars(select(Holiday).where(Holiday.kind == "public")).all()
+    }
     dates = occurrence_dates(series.start_date, series.end_date, series.weekday, series.interval)
 
     created = 0
     skipped = []
     for day in dates:
-        if series.skip_holidays and day in holidays:
+        if series.skip_holidays and day in public:
             skipped.append((day, "holiday"))
             continue
         booking = _booking_from_series(series, day)

@@ -102,6 +102,41 @@ def test_create_series_skips_holidays(session):
     assert skipped == [(MON + datetime.timedelta(days=7), "holiday")]
 
 
+def test_create_series_does_not_skip_school_holidays(session):
+    resource, btype = _seed(session)
+    session.add(
+        Holiday(date=MON + datetime.timedelta(days=7), name="Ferien", kind="school", region="DE-BY")
+    )
+    session.flush()
+
+    _series, created, skipped = series_service.create_series(session, _data(resource, btype))
+    assert created == 3
+    assert skipped == []
+
+
+def test_preview_series_distinguishes_public_and_school_holidays(session):
+    resource, btype = _seed(session)
+    session.add_all(
+        [
+            Holiday(date=MON, name="Feiertag", kind="public", region="DE-BY"),
+            Holiday(
+                date=MON + datetime.timedelta(days=7), name="Ferien", kind="school", region="DE-BY"
+            ),
+        ]
+    )
+    session.flush()
+
+    preview = {p["date"]: p for p in series_service.preview_series(session, _data(resource, btype))}
+    assert preview[MON]["is_holiday"] is True
+    assert preview[MON]["is_school_holiday"] is False
+    assert preview[MON]["skip_holiday"] is True
+
+    school_day = MON + datetime.timedelta(days=7)
+    assert preview[school_day]["is_holiday"] is False
+    assert preview[school_day]["is_school_holiday"] is True
+    assert preview[school_day]["skip_holiday"] is False
+
+
 def test_series_validation_rejects_bad_interval(session):
     resource, btype = _seed(session)
     with pytest.raises(ValidationError):
