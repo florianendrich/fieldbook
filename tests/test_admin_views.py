@@ -47,6 +47,14 @@ def test_settings_save(client):
     assert "FV Test" in client.get("/admin/settings").get_data(as_text=True)
 
 
+def test_boolean_fields_render_as_checkboxes(client):
+    _login(client)
+    for path in ("/admin/resources/new", "/admin/types/new", "/admin/settings"):
+        html = client.get(path).get_data(as_text=True)
+        assert 'type="checkbox"' in html
+        assert 'type="None"' not in html
+
+
 def test_admin_nav_shown_on_public_day_when_authenticated(client):
     _login(client)
     html = client.get("/day/2026-12-14").get_data(as_text=True)
